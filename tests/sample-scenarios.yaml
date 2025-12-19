@@ -1,0 +1,34 @@
+tests:
+  - id: sample-test-1
+    name: Sample homepage test
+    description: Basic homepage functionality test
+    scenarios:
+      - scenario_id: "scenario_1"
+        scenario_name: "Load homepage"
+        steps:
+          - action: "navigate"
+            description: "Navigate to homepage"
+            url: "data:text/html,<html><body><h1>Sample Test Page</h1><div id='content'>Hello World!</div></body></html>"
+          - action: "assert_visible"
+            description: "Check content is visible"
+            selector: "#content"
+          - action: "assert_text"
+            description: "Verify text content"
+            selector: "#content"
+            text: "Hello World!"
+    timeout: 30000
+
+  - id: sample-test-2
+    name: Sample navigation test
+    description: Test basic navigation
+    scenarios:
+      - scenario_id: "scenario_1"
+        scenario_name: "Test navigation"
+        steps:
+          - action: "navigate"
+            description: "Navigate to test page"
+            url: "data:text/html,<html><body><h1>Navigation Test</h1><a href='#test'>Test Link</a></body></html>"
+          - action: "assert_visible"
+            description: "Check link is visible"
+            selector: "a"
+    timeout: 30000

@@ -1,0 +1,73 @@
+2025-12-19 04:45:58 - project-controller - INFO - __init__:83 - ProjectController initialized
+2025-12-19 04:45:58 - project-controller - INFO - initialize:93 - Initializing project controller...
+2025-12-19 04:45:58 - project-controller - INFO - _load_project_plan:319 - Loading project plan from plans\resume-test-plan.yaml
+2025-12-19 04:45:58 - project-controller - ERROR - _load_project_plan:335 - Failed to load project plan: 23 validation errors for ProjectPlan
+project.repository
+  Input should be a valid URL, relative URL without a base [type=url_parsing, input_value='test-repo', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.12/v/url_parsing
+environment.dev_server
+  Field required [type=missing, input_value={'node_version': '18', 'p...package_manager': 'npm'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+environment.build
+  Field required [type=missing, input_value={'node_version': '18', 'p...package_manager': 'npm'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tests.0.id
+  Field required [type=missing, input_value={'test_id': 'test1', 'tes...s'}], 'critical': False}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tests.0.name
+  Field required [type=missing, input_value={'test_id': 'test1', 'tes...s'}], 'critical': False}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tests.0.description
+  Field required [type=missing, input_value={'test_id': 'test1', 'tes...s'}], 'critical': False}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tests.0.test_scenarios.0
+  Input should be a valid string [type=string_type, input_value={'scenario': 'Check README exists'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+phases.1.tests.0.id
+  Field required [type=missing, input_value={'test_id': 'test2', 'tes...s'}], 'critical': False}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tests.0.name
+  Field required [type=missing, input_value={'test_id': 'test2', 'tes...s'}], 'critical': False}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tests.0.description
+  Field required [type=missing, input_value={'test_id': 'test2', 'tes...s'}], 'critical': False}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tests.0.test_scenarios.0
+  Input should be a valid string [type=string_type, input_value={'scenario': 'Check source files'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+phases.2.tests.0.id
+  Field required [type=missing, input_value={'test_id': 'test3', 'tes...es'}], 'critical': True}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tests.0.name
+  Field required [type=missing, input_value={'test_id': 'test3', 'tes...es'}], 'critical': True}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tests.0.description
+  Field required [type=missing, input_value={'test_id': 'test3', 'tes...es'}], 'critical': True}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tests.0.test_scenarios.0
+  Input should be a valid string [type=string_type, input_value={'scenario': 'Check all files'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+config.default_agent
+  Field required [type=missing, input_value={'max_retries': 3, 'timeo...00, 'test_timeout': 120}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+config.model_assignment
+  Field required [type=missing, input_value={'max_retries': 3, 'timeo...00, 'test_timeout': 120}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+config.retry
+  Field required [type=missing, input_value={'max_retries': 3, 'timeo...00, 'test_timeout': 120}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+config.testing
+  Field required [type=missing, input_value={'max_retries': 3, 'timeo...00, 'test_timeout': 120}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+config.notifications
+  Field required [type=missing, input_value={'max_retries': 3, 'timeo...00, 'test_timeout': 120}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+metadata.created_at
+  Field required [type=missing, input_value={'created_by': 'test', 'tags': ['test', 'resume']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+metadata.last_modified
+  Field required [type=missing, input_value={'created_by': 'test', 'tags': ['test', 'resume']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+metadata.schema_version
+  Field required [type=missing, input_value={'created_by': 'test', 'tags': ['test', 'resume']}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing

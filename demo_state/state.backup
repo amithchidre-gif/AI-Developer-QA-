@@ -1,0 +1,129 @@
+{
+  "project_id": "demo-project",
+  "current_phase": null,
+  "status": "PENDING",
+  "started_at": "2025-12-18 05:04:09.291993",
+  "completed_at": null,
+  "phases": {
+    "setup": {
+      "status": "PENDING",
+      "started_at": null,
+      "completed_at": null,
+      "tasks": {
+        "init-nextjs": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "setup-tailwind": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "create-layout": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        }
+      },
+      "tests": {
+        "setup-smoke-test": {
+          "status": "PENDING",
+          "last_run": null,
+          "passed": false,
+          "report_path": null
+        }
+      }
+    },
+    "crud": {
+      "status": "PENDING",
+      "started_at": null,
+      "completed_at": null,
+      "tasks": {
+        "todo-state": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "todo-form": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "todo-list": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        }
+      },
+      "tests": {
+        "crud-unit-tests": {
+          "status": "PENDING",
+          "last_run": null,
+          "passed": false,
+          "report_path": null
+        },
+        "crud-integration-test": {
+          "status": "PENDING",
+          "last_run": null,
+          "passed": false,
+          "report_path": null
+        }
+      }
+    },
+    "persistence": {
+      "status": "PENDING",
+      "started_at": null,
+      "completed_at": null,
+      "tasks": {
+        "storage-hook": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "integrate-storage": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "storage-cleanup": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        }
+      },
+      "tests": {
+        "storage-unit-tests": {
+          "status": "PENDING",
+          "last_run": null,
+          "passed": false,
+          "report_path": null
+        },
+        "persistence-e2e-test": {
+          "status": "PENDING",
+          "last_run": null,
+          "passed": false,
+          "report_path": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+project:
+  id: "demo-integration-test"
+  name: "Demo Integration Test"
+  description: "A simple demonstration project for testing the AI Project Controller"
+
+phases:
+  - id: "setup"
+    name: "Project Setup"
+    description: "Initialize project structure and dependencies"
+    tasks:
+      - id: "create-structure"
+        name: "Create Project Structure"
+        description: "Set up basic project directories and files"
+        agent: "copilot"
+        strategy: "file_watch"
+        completion_file: ".agent-tasks/copilot/task-create-structure.done"
+        timeout: 300
+        retry_count: 2
+
+      - id: "install-deps"
+        name: "Install Dependencies"
+        description: "Install project dependencies"
+        agent: "copilot"
+        strategy: "file_watch"
+        completion_file: ".agent-tasks/copilot/task-install-deps.done"
+        depends_on: ["create-structure"]
+        timeout: 180
+        retry_count: 1
+
+    tests:
+      - id: "setup-smoke-test"
+        name: "Setup Smoke Test"
+        description: "Verify basic setup is working"
+        type: "smoke"
+        timeout: 30
+
+  - id: "development"
+    name: "Core Development"
+    description: "Implement core functionality"
+    depends_on: ["setup"]
+    tasks:
+      - id: "implement-core"
+        name: "Implement Core Features"
+        description: "Build the main application features"
+        agent: "roo"
+        strategy: "file_watch"
+        completion_file: ".agent-tasks/roo/task-implement-core.done"
+        timeout: 600
+        retry_count: 3
+
+    tests:
+      - id: "unit-tests"
+        name: "Unit Tests"
+        description: "Run unit tests for core functionality"
+        type: "unit"
+        timeout: 120
+
+  - id: "testing"
+    name: "Quality Assurance"
+    description: "Comprehensive testing and validation"
+    depends_on: ["development"]
+    tasks:
+      - id: "integration-tests"
+        name: "Run Integration Tests"
+        description: "Execute integration test suite"
+        agent: "manual"
+        strategy: "manual"
+        completion_file: ".agent-tasks/manual/task-integration-tests.done"
+        timeout: 300
+        retry_count: 1
+
+    tests:
+      - id: "e2e-tests"
+        name: "End-to-End Tests"
+        description: "Full end-to-end test validation"
+        type: "e2e"
+        timeout: 300
+
+dev_server:
+  enabled: true
+  command: "python -m http.server 8080"
+  port: 8080
+  working_dir: "."
+  health_check:
+    url: "http://localhost:8080"
+    timeout: 10
+    retries: 3

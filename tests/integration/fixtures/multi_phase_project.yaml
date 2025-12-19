@@ -1,0 +1,134 @@
+project:
+  name: "multi-phase-integration-test"
+  version: "1.0.0"
+  description: "Multi-phase project for integration testing"
+  repository: "https://github.com/test/multi-phase-project"
+
+environment:
+  dev_server:
+    command: "python -m http.server 8001"
+    port: 8001
+    ready_signal: "Serving HTTP on"
+  build:
+    command: "echo 'Build complete'"
+    required_for_test: false
+
+phases:
+  - id: "setup"
+    name: "Project Setup"
+    description: "Initialize project structure"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "create-structure"
+        name: "Create Project Structure"
+        description: "Create basic project directories and files"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "Project structure created"
+        files_to_create:
+          - "src/index.html"
+          - "src/app.js"
+          - "src/styles.css"
+        estimated_complexity: "low"
+        outputs:
+          expected_files:
+            - "src/index.html"
+            - "src/app.js"
+            - "src/styles.css"
+    tests:
+      - id: "setup-smoke-test"
+        name: "Setup Smoke Test"
+        description: "Basic smoke test for setup phase"
+        test_scenarios:
+          - "check-files-exist"
+        test_data: []
+        critical: true
+
+  - id: "development"
+    name: "Core Development"
+    description: "Implement main application features"
+    depends_on: ["setup"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "implement-features"
+        name: "Implement Features"
+        description: "Add main application features"
+        assigned_agent: "roo"
+        assigned_model: "sonnet-4.5"
+        depends_on: []
+        acceptance_criteria:
+          - "Features implemented"
+        files_to_create:
+          - "src/features.js"
+          - "src/api.js"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "src/features.js"
+            - "src/api.js"
+    tests:
+      - id: "feature-tests"
+        name: "Feature Tests"
+        description: "Test implemented features"
+        test_scenarios:
+          - "test-basic-features"
+        test_data: []
+        critical: true
+
+  - id: "testing"
+    name: "Quality Assurance"
+    description: "Comprehensive testing and validation"
+    depends_on: ["development"]
+    completion_criteria: "tests_pass"
+    tasks:
+      - id: "run-integration-tests"
+        name: "Integration Testing"
+        description: "Run integration test suite"
+        assigned_agent: "manual"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "Integration tests pass"
+        files_to_create:
+          - "tests/integration.test.js"
+        estimated_complexity: "high"
+        outputs:
+          expected_files:
+            - "tests/integration.test.js"
+    tests:
+      - id: "integration-tests"
+        name: "Integration Tests"
+        description: "Full integration test suite"
+        test_scenarios:
+          - "end-to-end-workflow"
+        test_data: []
+        critical: true
+
+config:
+  default_agent: "copilot"
+  model_assignment:
+    low: "grok-fast"
+    medium: "sonnet-4.5"
+    high: "opus-4.5"
+  retry:
+    max_attempts: 2
+    auto_fix_enabled: false
+    auto_fix_types: []
+  testing:
+    playwright_config:
+      browser_name: "chromium"
+      headless: true
+      viewport:
+        width: 1280
+        height: 720
+      timeout: 15000
+  notifications: {}
+
+metadata:
+  created_at: "2024-01-01T00:00:00Z"
+  created_by: "integration-test"
+  last_modified: "2024-01-01T00:00:00Z"
+  schema_version: "1.0"

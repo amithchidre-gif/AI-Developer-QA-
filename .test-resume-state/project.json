@@ -1,0 +1,33 @@
+{
+  "project_id": "Sample Project",
+  "plan_path": "samples\\sample_plan.yaml",
+  "current_phase": "phase1",
+  "status": "DONE",
+  "started_at": "2025-12-19 04:44:56.714018",
+  "completed_at": null,
+  "phases": {
+    "phase1": {
+      "status": "DONE",
+      "started_at": "2025-12-19 04:44:56.779951",
+      "completed_at": "2025-12-19 04:44:56.832217",
+      "tasks": {
+        "task1": {
+          "status": "DONE",
+          "started_at": "2025-12-19 04:44:56.780950",
+          "completed_at": "2025-12-19 04:44:56.827206",
+          "attempts": 2,
+          "errors": []
+        }
+      },
+      "tests": {
+        "test1": {
+          "status": "PASSED",
+          "last_run": "2025-12-19 04:44:56.832217",
+          "passed": true,
+          "report_path": null
+        }
+      }
+    }
+  },
+  "fix_tasks": {}
+}

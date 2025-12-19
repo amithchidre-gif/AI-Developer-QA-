@@ -1,0 +1,65 @@
+project:
+  name: "simple-integration-test"
+  version: "1.0.0"
+  description: "Simple project for integration testing"
+  repository: "https://github.com/test/simple-project"
+
+environment:
+  dev_server:
+    command: "python -m http.server 8000"
+    port: 8000
+    ready_signal: "Serving HTTP on"
+  build:
+    command: "echo 'Build complete'"
+    required_for_test: false
+
+phases:
+  - id: "setup"
+    name: "Project Setup"
+    description: "Initialize project structure"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "create-files"
+        name: "Create Project Files"
+        description: "Create basic project files"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "Project files created"
+        files_to_create:
+          - "index.html"
+          - "app.js"
+        estimated_complexity: "low"
+        outputs:
+          expected_files:
+            - "index.html"
+            - "app.js"
+    tests: []
+
+config:
+  default_agent: "copilot"
+  model_assignment:
+    low: "grok-fast"
+    medium: "sonnet-4.5"
+    high: "opus-4.5"
+  retry:
+    max_attempts: 2
+    auto_fix_enabled: false
+    auto_fix_types: []
+  testing:
+    playwright_config:
+      browser_name: "chromium"
+      headless: true
+      viewport:
+        width: 1280
+        height: 720
+      timeout: 10000
+  notifications: {}
+
+metadata:
+  created_at: "2024-01-01T00:00:00Z"
+  created_by: "integration-test"
+  last_modified: "2024-01-01T00:00:00Z"
+  schema_version: "1.0"

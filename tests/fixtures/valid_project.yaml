@@ -1,0 +1,152 @@
+project:
+  name: "test-project"
+  version: "1.0.0"
+  description: "A test project for comprehensive testing"
+  repository: "https://github.com/test/test-project"
+
+environment:
+  dev_server:
+    command: "npm run dev"
+    port: 3000
+    ready_signal: "ready"
+  build:
+    command: "npm run build"
+    required_for_test: true
+
+phases:
+  - id: "setup"
+    name: "Project Setup"
+    description: "Initialize project structure and dependencies"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "setup-project"
+        name: "Setup Project Structure"
+        description: "Create initial project files and directories"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "Project structure created"
+          - "package.json exists"
+        files_to_create:
+          - "package.json"
+          - "src/app.js"
+        estimated_complexity: "low"
+        outputs:
+          expected_files:
+            - "package.json"
+            - "src/app.js"
+    tests: []
+
+  - id: "development"
+    name: "Core Development"
+    description: "Implement main application features"
+    depends_on: ["setup"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "implement-api"
+        name: "Implement API Endpoints"
+        description: "Create REST API endpoints"
+        assigned_agent: "roo"
+        assigned_model: "sonnet-4.5"
+        depends_on: []
+        acceptance_criteria:
+          - "API endpoints implemented"
+          - "Basic CRUD operations working"
+        files_to_create:
+          - "src/api.js"
+          - "src/routes.js"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "src/api.js"
+            - "src/routes.js"
+      - id: "implement-ui"
+        name: "Implement User Interface"
+        description: "Create user interface components"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "UI components created"
+          - "Basic user interactions working"
+        files_to_create:
+          - "src/components/App.js"
+          - "src/components/Button.js"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "src/components/App.js"
+            - "src/components/Button.js"
+    tests:
+      - id: "unit-tests"
+        name: "Unit Tests"
+        description: "Run unit test suite"
+        test_scenarios:
+          - "api-unit-tests"
+          - "ui-unit-tests"
+        test_data:
+          - "test-data/users.json"
+        critical: true
+
+  - id: "testing"
+    name: "Quality Assurance"
+    description: "Comprehensive testing and validation"
+    depends_on: ["development"]
+    completion_criteria: "tests_pass"
+    tasks:
+      - id: "integration-tests"
+        name: "Integration Testing"
+        description: "Run integration tests"
+        assigned_agent: "manual"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "Integration tests pass"
+          - "End-to-end workflows validated"
+        files_to_create:
+          - "tests/integration.test.js"
+        estimated_complexity: "high"
+        outputs:
+          expected_files:
+            - "tests/integration.test.js"
+    tests:
+      - id: "e2e-tests"
+        name: "End-to-End Tests"
+        description: "Run end-to-end test suite"
+        test_scenarios:
+          - "user-registration-flow"
+          - "data-management-flow"
+        test_data:
+          - "test-data/e2e-users.json"
+        critical: true
+
+config:
+  default_agent: "copilot"
+  model_assignment:
+    low: "grok-fast"
+    medium: "sonnet-4.5"
+    high: "opus-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types:
+      - "lint"
+      - "type"
+      - "test"
+  testing:
+    playwright_config:
+      browser_name: "chromium"
+      headless: true
+      viewport:
+        width: 1280
+        height: 720
+      timeout: 30000
+  notifications: {}
+
+metadata:
+  created_at: "2024-01-01T00:00:00Z"
+  created_by: "test-user"
+  last_modified: "2024-01-01T00:00:00Z"
+  schema_version: "1.0"

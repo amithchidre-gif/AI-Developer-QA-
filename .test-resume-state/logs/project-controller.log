@@ -1,0 +1,138 @@
+2025-12-19 04:44:08 - project-controller - INFO - __init__:83 - ProjectController initialized
+2025-12-19 04:44:08 - project-controller - INFO - initialize:93 - Initializing project controller...
+2025-12-19 04:44:08 - project-controller - INFO - _load_project_plan:319 - Loading project plan from plans\demo-integration-test.yaml
+2025-12-19 04:44:08 - project-controller - ERROR - _load_project_plan:335 - Failed to load project plan: 34 validation errors for ProjectPlan
+project.version
+  Field required [type=missing, input_value={'id': 'demo-integration-... AI Project Controller'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+project.repository
+  Field required [type=missing, input_value={'id': 'demo-integration-... AI Project Controller'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+environment
+  Field required [type=missing, input_value={'project': {'id': 'demo-...ut': 10, 'retries': 3}}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.completion_criteria
+  Field required [type=missing, input_value={'id': 'setup', 'name': '...smoke', 'timeout': 30}]}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.0.assigned_agent
+  Field required [type=missing, input_value={'id': 'create-structure'...: 300, 'retry_count': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.0.assigned_model
+  Field required [type=missing, input_value={'id': 'create-structure'...: 300, 'retry_count': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.0.acceptance_criteria
+  Field required [type=missing, input_value={'id': 'create-structure'...: 300, 'retry_count': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.0.files_to_create
+  Field required [type=missing, input_value={'id': 'create-structure'...: 300, 'retry_count': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.0.estimated_complexity
+  Field required [type=missing, input_value={'id': 'create-structure'...: 300, 'retry_count': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.1.assigned_agent
+  Field required [type=missing, input_value={'id': 'install-deps', 'n...: 180, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.1.assigned_model
+  Field required [type=missing, input_value={'id': 'install-deps', 'n...: 180, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.1.acceptance_criteria
+  Field required [type=missing, input_value={'id': 'install-deps', 'n...: 180, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.1.files_to_create
+  Field required [type=missing, input_value={'id': 'install-deps', 'n...: 180, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tasks.1.estimated_complexity
+  Field required [type=missing, input_value={'id': 'install-deps', 'n...: 180, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tests.0.test_scenarios
+  Field required [type=missing, input_value={'id': 'setup-smoke-test'... 'smoke', 'timeout': 30}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.0.tests.0.critical
+  Field required [type=missing, input_value={'id': 'setup-smoke-test'... 'smoke', 'timeout': 30}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.completion_criteria
+  Field required [type=missing, input_value={'id': 'development', 'na...unit', 'timeout': 120}]}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tasks.0.assigned_agent
+  Field required [type=missing, input_value={'id': 'implement-core', ...: 600, 'retry_count': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tasks.0.assigned_model
+  Field required [type=missing, input_value={'id': 'implement-core', ...: 600, 'retry_count': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tasks.0.acceptance_criteria
+  Field required [type=missing, input_value={'id': 'implement-core', ...: 600, 'retry_count': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tasks.0.files_to_create
+  Field required [type=missing, input_value={'id': 'implement-core', ...: 600, 'retry_count': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tasks.0.estimated_complexity
+  Field required [type=missing, input_value={'id': 'implement-core', ...: 600, 'retry_count': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tests.0.test_scenarios
+  Field required [type=missing, input_value={'id': 'unit-tests', 'nam... 'unit', 'timeout': 120}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.1.tests.0.critical
+  Field required [type=missing, input_value={'id': 'unit-tests', 'nam... 'unit', 'timeout': 120}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.completion_criteria
+  Field required [type=missing, input_value={'id': 'testing', 'name':...'e2e', 'timeout': 300}]}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tasks.0.assigned_agent
+  Field required [type=missing, input_value={'id': 'integration-tests...: 300, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tasks.0.assigned_model
+  Field required [type=missing, input_value={'id': 'integration-tests...: 300, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tasks.0.acceptance_criteria
+  Field required [type=missing, input_value={'id': 'integration-tests...: 300, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tasks.0.files_to_create
+  Field required [type=missing, input_value={'id': 'integration-tests...: 300, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tasks.0.estimated_complexity
+  Field required [type=missing, input_value={'id': 'integration-tests...: 300, 'retry_count': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tests.0.test_scenarios
+  Field required [type=missing, input_value={'id': 'e2e-tests', 'name...: 'e2e', 'timeout': 300}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+phases.2.tests.0.critical
+  Field required [type=missing, input_value={'id': 'e2e-tests', 'name...: 'e2e', 'timeout': 300}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+config
+  Field required [type=missing, input_value={'project': {'id': 'demo-...ut': 10, 'retries': 3}}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+metadata
+  Field required [type=missing, input_value={'project': {'id': 'demo-...ut': 10, 'retries': 3}}}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/missing
+2025-12-19 04:44:56 - project-controller - INFO - __init__:83 - ProjectController initialized
+2025-12-19 04:44:56 - project-controller - INFO - initialize:93 - Initializing project controller...
+2025-12-19 04:44:56 - project-controller - INFO - _load_project_plan:319 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 04:44:56 - project-controller - INFO - _load_project_plan:331 - Loaded project plan: Sample Project
+2025-12-19 04:44:56 - project-controller - INFO - _initialize_state_manager:350 - Created new project state
+2025-12-19 04:44:56 - project-controller - INFO - _validate_plan:438 - Project plan validation passed
+2025-12-19 04:44:56 - project-controller - INFO - _setup_agent_directories:409 - Agent directories setup complete
+2025-12-19 04:44:56 - project-controller - INFO - _initialize_dev_server:389 - Dev server configured: python -m http.server on port 8000
+2025-12-19 04:44:56 - project-controller - INFO - initialize:122 - Project controller initialized successfully
+2025-12-19 04:44:56 - project-controller - INFO - initialize:93 - Initializing project controller...
+2025-12-19 04:44:56 - project-controller - INFO - _load_project_plan:319 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 04:44:56 - project-controller - INFO - _load_project_plan:331 - Loaded project plan: Sample Project
+2025-12-19 04:44:56 - project-controller - INFO - _initialize_state_manager:346 - Loaded existing project state
+2025-12-19 04:44:56 - project-controller - INFO - _validate_plan:438 - Project plan validation passed
+2025-12-19 04:44:56 - project-controller - INFO - _setup_agent_directories:409 - Agent directories setup complete
+2025-12-19 04:44:56 - project-controller - INFO - _initialize_dev_server:389 - Dev server configured: python -m http.server on port 8000
+2025-12-19 04:44:56 - project-controller - INFO - initialize:122 - Project controller initialized successfully
+2025-12-19 04:44:56 - project-controller - INFO - execute_project:169 - Starting project execution...
+2025-12-19 04:44:56 - project-controller - INFO - _execute_all_phases:501 - Starting phase execution loop...
+2025-12-19 04:44:56 - project-controller - INFO - _execute_all_phases:504 - Phase execution order: ['phase1']
+2025-12-19 04:44:56 - project-controller - INFO - _execute_all_phases:526 - Executing phase: Initial Setup
+2025-12-19 04:44:56 - project-controller - INFO - execute_project:173 - Project execution completed successfully
+2025-12-19 04:44:56 - project-controller - INFO - execute_project:182 - Stopping project execution
+2025-12-19 04:45:19 - project-controller - INFO - __init__:83 - ProjectController initialized
+2025-12-19 04:45:19 - project-controller - INFO - initialize:93 - Initializing project controller...
+2025-12-19 04:45:19 - project-controller - INFO - _load_project_plan:319 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 04:45:19 - project-controller - INFO - _load_project_plan:331 - Loaded project plan: Sample Project
+2025-12-19 04:45:19 - project-controller - INFO - _initialize_state_manager:346 - Loaded existing project state
+2025-12-19 04:45:19 - project-controller - INFO - _validate_plan:438 - Project plan validation passed
+2025-12-19 04:45:19 - project-controller - INFO - _setup_agent_directories:409 - Agent directories setup complete
+2025-12-19 04:45:19 - project-controller - INFO - _initialize_dev_server:389 - Dev server configured: python -m http.server on port 8000
+2025-12-19 04:45:19 - project-controller - INFO - initialize:122 - Project controller initialized successfully

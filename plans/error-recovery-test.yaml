@@ -1,0 +1,89 @@
+project:
+  name: "Error Recovery Test"
+  version: "1.0.0"
+  description: "Test error recovery mechanisms"
+  repository: "https://github.com/test/error-recovery"
+
+environment:
+  dev_server:
+    command: "echo 'Dev server started'"
+    port: 3000
+    ready_signal: "Dev server started"
+  build:
+    command: "echo 'Build complete'"
+    required_for_test: false
+
+phases:
+  - id: "setup"
+    name: "Setup Phase"
+    description: "Basic setup with intentional error"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "working-task"
+        name: "Working Task"
+        description: "A task that should succeed"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "Task completes successfully"
+        files_to_create:
+          - "working.txt"
+        estimated_complexity: "low"
+
+      - id: "failing-task"
+        name: "Failing Task"
+        description: "A task that will intentionally fail"
+        assigned_agent: "roo"
+        assigned_model: "grok-fast"
+        depends_on: ["working-task"]
+        acceptance_criteria:
+          - "This task will fail to test error recovery"
+        files_to_create:
+          - "nonexistent/path/failing.txt"
+        estimated_complexity: "low"
+
+      - id: "recovery-task"
+        name: "Recovery Task"
+        description: "Task that runs after error recovery"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["failing-task"]
+        acceptance_criteria:
+          - "This should run after fix tasks complete"
+        files_to_create:
+          - "recovery.txt"
+        estimated_complexity: "low"
+    tests:
+      - id: "crud-integration-test"
+        name: "CRUD Integration Test"
+        type: "integration"
+        description: "Test CRUD operations integration"
+        test_scenarios:
+          - "Create operations"
+          - "Read operations"
+          - "Update operations"
+          - "Delete operations"
+        critical: true
+
+config:
+  default_agent: "copilot"
+  model_assignment:
+    low: "grok-fast"
+    medium: "sonnet-4.5"
+    high: "opus-4.5"
+  retry:
+    max_attempts: 2
+    auto_fix_enabled: true
+    auto_fix_types: ["lint", "import", "type", "build"]
+  testing:
+    playwright_config:
+      headless: true
+  notifications: {}
+
+metadata:
+  created_at: "2025-12-18T23:00:00Z"
+  created_by: "test_user"
+  last_modified: "2025-12-18T23:00:00Z"
+  schema_version: "1.0"

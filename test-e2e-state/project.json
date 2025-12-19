@@ -1,0 +1,133 @@
+{
+  "project_id": "Todo List App",
+  "plan_path": "plans\\sample-todo-app.yaml",
+  "current_phase": null,
+  "status": "PENDING",
+  "started_at": "2025-12-18 10:35:06.467195",
+  "completed_at": null,
+  "phases": {
+    "setup": {
+      "status": "PENDING",
+      "started_at": null,
+      "completed_at": null,
+      "tasks": {
+        "init-nextjs": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "setup-tailwind": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "create-components": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        }
+      },
+      "tests": {
+        "setup-smoke-test": {
+          "status": "PENDING",
+          "last_run": null,
+          "passed": false,
+          "report_path": null
+        }
+      }
+    },
+    "core-features": {
+      "status": "PENDING",
+      "started_at": null,
+      "completed_at": null,
+      "tasks": {
+        "local-storage": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "add-todo": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "complete-todo": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "delete-todo": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "filter-todos": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        }
+      },
+      "tests": {
+        "core-functionality-test": {
+          "status": "PENDING",
+          "last_run": null,
+          "passed": false,
+          "report_path": null
+        }
+      }
+    },
+    "polish": {
+      "status": "PENDING",
+      "started_at": null,
+      "completed_at": null,
+      "tasks": {
+        "responsive-design": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "animations": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        },
+        "accessibility": {
+          "status": "PENDING",
+          "started_at": null,
+          "completed_at": null,
+          "attempts": 0,
+          "errors": []
+        }
+      },
+      "tests": {
+        "ui-polish-test": {
+          "status": "PENDING",
+          "last_run": null,
+          "passed": false,
+          "report_path": null
+        }
+      }
+    }
+  },
+  "fix_tasks": {}
+}

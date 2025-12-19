@@ -1,0 +1,104 @@
+display_description: "Perform comprehensive regression testing on a completed project"
+
+project:
+  name: "{{project_name}}"
+  version: "1.0.0"
+  description: "{{description}}"
+  repository: "https://github.com/user/{{project_name}}"
+
+environment:
+  dev_server:
+    command: "echo 'Regression environment ready'"
+    port: 3000
+    ready_signal: "ready"
+  build:
+    command: "{{test_framework}} build"
+    required_for_test: true
+  test_runner:
+    command: "{{test_framework}} run --regression"
+    required_for_test: true
+
+phases:
+  - id: "regression_testing"
+    name: "Regression Testing"
+    description: "Run full regression test suite on completed project"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "setup_regression_env"
+        name: "Setup regression environment"
+        description: "Prepare environment for regression testing"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Regression environment ready", "All dependencies verified"]
+        files_to_create: ["regression-results/setup.log"]
+        estimated_complexity: "low"
+
+      - id: "run_full_test_suite"
+        name: "Run full test suite"
+        description: "Execute complete test suite including edge cases"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["setup_regression_env"]
+        acceptance_criteria: ["All tests executed", "No regressions detected", "Performance benchmarks met"]
+        files_to_create: ["regression-results/full-suite.xml", "regression-results/performance-metrics.json"]
+        estimated_complexity: "high"
+
+      - id: "cross_browser_testing"
+        name: "Cross-browser testing"
+        description: "Test across multiple browsers and devices"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["run_full_test_suite"]
+        acceptance_criteria: ["Cross-browser tests completed", "Compatibility verified"]
+        files_to_create: ["regression-results/browser-compatibility.json", "regression-results/screenshots/"]
+        estimated_complexity: "medium"
+
+      - id: "generate_comprehensive_report"
+        name: "Generate comprehensive report"
+        description: "Create detailed regression report with metrics"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["cross_browser_testing"]
+        acceptance_criteria: ["Comprehensive report generated", "Historical comparison included", "Action items identified"]
+        files_to_create: ["regression-results/comprehensive-report.html", "regression-results/action-items.md"]
+        estimated_complexity: "low"
+    tests: []
+
+default_agents:
+  simple: "copilot"
+  complex: "copilot"
+
+required_inputs:
+  - "project_name"
+  - "description"
+  - "test_framework"
+
+optional_inputs:
+  - "repository"
+
+config:
+  test_framework: "{{test_framework}}"
+  default_agent: "{{default_agents.simple}}"
+  model_assignment:
+    low: "grok-fast"
+    medium: "grok-fast"
+    high: "sonnet-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types: ["syntax", "imports", "types"]
+  testing:
+    playwright_config:
+      headless: true
+      browser: "chromium"
+  notifications: {}
+
+metadata:
+  preset_version: "1.0"
+  created_by: "AI Project Controller"
+  description: "{{description}}"
+  created_at: "2024-01-01T00:00:00Z"
+  last_modified: "2024-01-01T00:00:00Z"
+  schema_version: "1.0"

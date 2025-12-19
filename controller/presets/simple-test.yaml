@@ -1,0 +1,39 @@
+display_description: "Run a simple test (example preset)"
+
+project:
+  name: "{{project_name}}"
+  version: "1.0.0"
+  description: "{{description}}"
+  repository: "{{repository}}"
+
+environment:
+  test_runner:
+    command: "echo 'Running simple test'"
+    required_for_test: true
+
+phases:
+  - id: "simple_test"
+    name: "Simple Test"
+    description: "Run a basic test"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "run_test"
+        name: "Execute test"
+        description: "Run the test command"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Test executed successfully"]
+        commands: ["echo 'Test completed'"]
+
+default_agents:
+  simple: "copilot"
+  complex: "roo"
+
+required_inputs:
+  - "project_name"
+  - "description"
+
+optional_inputs:
+  - "repository"

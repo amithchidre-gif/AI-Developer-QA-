@@ -1,0 +1,34 @@
+2025-12-18 05:19:30 - project-controller - INFO - __init__:79 - ProjectController initialized
+2025-12-18 05:19:30 - project-controller - INFO - initialize:89 - Initializing project controller...
+2025-12-18 05:19:30 - project-controller - INFO - _load_project_plan:238 - Loading project plan from plans\sample-plan.yaml
+2025-12-18 05:19:30 - project-controller - INFO - _load_project_plan:250 - Loaded project plan: todo-list-app
+2025-12-18 05:19:30 - project-controller - INFO - _initialize_state_manager:269 - Created new project state
+2025-12-18 05:19:30 - project-controller - INFO - _validate_plan:356 - Project plan validation passed
+2025-12-18 05:19:30 - project-controller - INFO - _setup_agent_directories:327 - Agent directories setup complete
+2025-12-18 05:19:30 - project-controller - INFO - _initialize_dev_server:307 - Dev server configured: npm run dev on port 3000
+2025-12-18 05:19:30 - project-controller - INFO - initialize:118 - Project controller initialized successfully
+2025-12-18 05:19:30 - project-controller - INFO - initialize:89 - Initializing project controller...
+2025-12-18 05:19:30 - project-controller - INFO - _load_project_plan:238 - Loading project plan from plans\sample-plan.yaml
+2025-12-18 05:19:30 - project-controller - INFO - _load_project_plan:250 - Loaded project plan: todo-list-app
+2025-12-18 05:19:30 - project-controller - INFO - _initialize_state_manager:265 - Loaded existing project state
+2025-12-18 05:19:30 - project-controller - INFO - _validate_plan:356 - Project plan validation passed
+2025-12-18 05:19:30 - project-controller - INFO - _setup_agent_directories:327 - Agent directories setup complete
+2025-12-18 05:19:30 - project-controller - INFO - _initialize_dev_server:307 - Dev server configured: npm run dev on port 3000
+2025-12-18 05:19:30 - project-controller - INFO - initialize:118 - Project controller initialized successfully
+2025-12-18 05:25:11 - project-controller - INFO - __init__:79 - ProjectController initialized
+2025-12-18 05:25:11 - project-controller - INFO - initialize:89 - Initializing project controller...
+2025-12-18 05:25:11 - project-controller - INFO - _load_project_plan:238 - Loading project plan from plans\sample-plan.yaml
+2025-12-18 05:25:11 - project-controller - INFO - _load_project_plan:250 - Loaded project plan: todo-list-app
+2025-12-18 05:25:11 - project-controller - INFO - _initialize_state_manager:265 - Loaded existing project state
+2025-12-18 05:25:11 - project-controller - INFO - _validate_plan:356 - Project plan validation passed
+2025-12-18 05:25:11 - project-controller - INFO - _setup_agent_directories:327 - Agent directories setup complete
+2025-12-18 05:25:11 - project-controller - INFO - _initialize_dev_server:307 - Dev server configured: npm run dev on port 3000
+2025-12-18 05:25:11 - project-controller - INFO - initialize:118 - Project controller initialized successfully
+2025-12-18 05:25:11 - project-controller - INFO - initialize:89 - Initializing project controller...
+2025-12-18 05:25:11 - project-controller - INFO - _load_project_plan:238 - Loading project plan from plans\sample-plan.yaml
+2025-12-18 05:25:11 - project-controller - INFO - _load_project_plan:250 - Loaded project plan: todo-list-app
+2025-12-18 05:25:11 - project-controller - INFO - _initialize_state_manager:265 - Loaded existing project state
+2025-12-18 05:25:11 - project-controller - INFO - _validate_plan:356 - Project plan validation passed
+2025-12-18 05:25:11 - project-controller - INFO - _setup_agent_directories:327 - Agent directories setup complete
+2025-12-18 05:25:11 - project-controller - INFO - _initialize_dev_server:307 - Dev server configured: npm run dev on port 3000
+2025-12-18 05:25:11 - project-controller - INFO - initialize:118 - Project controller initialized successfully

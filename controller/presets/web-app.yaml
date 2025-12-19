@@ -1,0 +1,157 @@
+display_description: "Build a complete web application using modern frameworks like React, Next.js, or Vue.js"
+
+project:
+  name: "{{project_name}}"
+  version: "1.0.0"
+  description: "{{description}}"
+  repository: "https://github.com/user/{{project_name}}"
+
+environment:
+  dev_server:
+    command: "npm run dev"
+    port: "{{port}}"
+    ready_signal: "ready"
+  build:
+    command: "npm run build"
+    required_for_test: true
+
+phases:
+  - id: "setup"
+    name: "Project Setup"
+    description: "Initialize the web application project"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "init_project"
+        name: "Initialize {{framework}} project"
+        description: "Create new {{framework}} project with basic structure"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Project initialized", "Dependencies installed"]
+        files_to_create: ["package.json", "src/App.{{extension}}", "public/index.html"]
+        commands: ["npx create-next-app@latest {{project_name}} --typescript --tailwind --eslint --app --src-dir --import-alias '@/*' --yes"]
+        estimated_complexity: "low"
+    tests: []
+
+  - id: "core_features"
+    name: "Core Features"
+    description: "Implement main application features"
+    depends_on: ["setup"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "create_pages"
+        name: "Create main pages"
+        description: "Build homepage, about, and contact pages"
+        assigned_agent: "{{default_agents.complex}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Homepage created", "Navigation working", "Responsive design"]
+        files_to_create: ["src/pages/Home.{{extension}}", "src/pages/About.{{extension}}", "src/components/Navigation.{{extension}}"]
+        estimated_complexity: "medium"
+
+      - id: "add_features"
+        name: "Add core features"
+        description: "Implement user authentication and data management"
+        assigned_agent: "{{default_agents.complex}}"
+        assigned_model: "grok-fast"
+        depends_on: ["create_pages"]
+        acceptance_criteria: ["User login implemented", "Data fetching working", "State management configured"]
+        files_to_create: ["src/components/Login.{{extension}}", "src/services/api.{{extension}}", "src/store/auth.{{extension}}"]
+        estimated_complexity: "high"
+    tests: []
+
+  - id: "testing"
+    name: "Testing"
+    description: "Add and run tests"
+    depends_on: ["core_features"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "unit_tests"
+        name: "Write unit tests"
+        description: "Create unit tests for components and utilities"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Unit tests written", "Test coverage >80%"]
+        files_to_create: ["src/__tests__/App.test.{{extension}}", "src/__tests__/Navigation.test.{{extension}}"]
+        estimated_complexity: "medium"
+
+      - id: "integration_tests"
+        name: "Run integration tests"
+        description: "Test complete user flows"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: ["unit_tests"]
+        acceptance_criteria: ["Integration tests passing", "E2E tests configured"]
+        files_to_create: ["cypress/integration/app.spec.js"]
+        estimated_complexity: "medium"
+    tests: []
+
+  - id: "polish"
+    name: "Polish & Deploy"
+    description: "Final touches and deployment preparation"
+    depends_on: ["testing"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "styling"
+        name: "Polish styling and UX"
+        description: "Improve design and user experience"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Design polished", "Accessibility compliant", "Performance optimized"]
+        files_to_create: ["src/styles/main.css", "src/styles/responsive.css"]
+        estimated_complexity: "medium"
+
+      - id: "deploy_prep"
+        name: "Prepare for deployment"
+        description: "Configure build and deployment settings"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: ["styling"]
+        acceptance_criteria: ["Build optimized", "Deployment ready"]
+        files_to_create: ["Dockerfile", "docker-compose.yml", ".github/workflows/deploy.yml"]
+        estimated_complexity: "low"
+    tests: []
+
+default_agents:
+  simple: "copilot"
+  complex: "roo"
+
+required_inputs:
+  - "project_name"
+  - "description"
+  - "port"
+
+optional_inputs:
+  - "repository"
+  - "framework"
+  - "extension"
+
+config:
+  framework: "{{framework}}"
+  port: "{{port}}"
+  extension: "{{extension}}"
+  default_agent: "{{default_agents.simple}}"
+  model_assignment:
+    low: "grok-fast"
+    medium: "grok-fast"
+    high: "sonnet-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types: ["syntax", "imports", "types"]
+  testing:
+    playwright_config:
+      headless: true
+      browser: "chromium"
+  notifications: {}
+
+metadata:
+  preset_version: "1.0"
+  created_by: "AI Project Controller"
+  description: "{{description}}"
+  created_at: "2024-01-01T00:00:00Z"
+  last_modified: "2024-01-01T00:00:00Z"
+  schema_version: "1.0"

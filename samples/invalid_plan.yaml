@@ -1,0 +1,61 @@
+project:
+  name: "Invalid Project"
+  version: "1.0.0"
+  description: "A sample project plan"
+  repository: "https://github.com/example/repo"
+
+environment:
+  dev_server:
+    command: "python -m http.server"
+    port: 8000  # Valid port
+    ready_signal: "Server started"
+  build:
+    command: "python setup.py build"
+    required_for_test: true
+
+phases:
+  - id: "phase1"
+    name: "Initial Setup"
+    description: "Set up the project"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "task1"
+        name: "Create README"
+        description: "Create a README file"
+        assigned_agent: "copilot"  # Valid agent
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["README exists", "Contains project info"]
+        files_to_create: ["README.md"]
+        estimated_complexity: "low"
+    tests: []
+  - id: "phase1"  # Duplicate ID
+    name: "Another Phase"
+    description: "Duplicate phase"
+    depends_on: []
+    completion_criteria: "tests_pass"
+    tasks: []
+    tests: []
+
+config:
+  default_agent: "copilot"
+  model_assignment:
+    low: "grok-fast"
+    medium: "sonnet-4.5"
+    high: "opus-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types: ["syntax", "import"]
+  testing:
+    playwright_config:
+      headless: true
+      browser: "chromium"
+  notifications: {}
+
+metadata:
+  created_at: "2025-12-18T10:00:00Z"
+  created_by: "test_user"
+  last_modified: "2025-12-18T10:00:00Z"
+  schema_version: "1.0"

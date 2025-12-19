@@ -1,0 +1,130 @@
+{
+  "name": "ai-project-controller",
+  "displayName": "AI Project Controller",
+  "description": "VS Code extension for AI Project Controller - manage and orchestrate AI projects with ease",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:ai-project-controller.createProject",
+    "onCommand:ai-project-controller.runProject",
+    "onCommand:ai-project-controller.quickStart",
+    "onCommand:ai-project-controller.testProject",
+    "onCommand:ai-project-controller.viewDashboard",
+    "onCommand:ai-project-controller.showStatus"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ai-project-controller.createProject",
+        "title": "AI Project Controller: Create New Project"
+      },
+      {
+        "command": "ai-project-controller.runProject",
+        "title": "AI Project Controller: Run Project"
+      },
+      {
+        "command": "ai-project-controller.quickStart",
+        "title": "AI Project Controller: Quick Start"
+      },
+      {
+        "command": "ai-project-controller.testProject",
+        "title": "AI Project Controller: Test Project"
+      },
+      {
+        "command": "ai-project-controller.viewDashboard",
+        "title": "AI Project Controller: View Dashboard"
+      },
+      {
+        "command": "ai-project-controller.showStatus",
+        "title": "AI Project Controller: Show Status"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "ai-project-controller.createProject",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "ai-project-controller.runProject",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "ai-project-controller.quickStart",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "ai-project-controller.testProject",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "ai-project-controller.viewDashboard",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "ai-project-controller.showStatus",
+          "when": "workspaceFolderCount != 0"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Project Controller",
+      "properties": {
+        "aiProjectController.showNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show notifications for task completions, failures, and test results"
+        },
+        "aiProjectController.autoOpenReports": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically open test reports when tests complete"
+        },
+        "aiProjectController.defaultPreset": {
+          "type": "string",
+          "default": "web-app",
+          "enum": ["web-app", "api", "test-only", "regression"],
+          "enumDescriptions": [
+            "Web application with React/Next.js/Vue.js",
+            "REST API with authentication and database",
+            "Comprehensive testing suite",
+            "Full regression test suite"
+          ],
+          "description": "Default preset to use when no history is available"
+        },
+        "aiProjectController.rememberChoice": {
+          "type": "boolean",
+          "default": true,
+          "description": "Remember the last choice between file and preset selection"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.74.0",
+    "@typescript-eslint/eslint-plugin": "^5.49.0",
+    "@typescript-eslint/parser": "^5.49.0",
+    "@vscode/test-electron": "^2.2.3",
+    "eslint": "^8.34.0",
+    "glob": "^8.1.0",
+    "mocha": "^10.2.0",
+    "typescript": "^4.9.5"
+  }
+}

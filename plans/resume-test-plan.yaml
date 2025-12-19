@@ -1,0 +1,101 @@
+project:
+  name: Resume Test Project
+  description: Multi-phase project for testing resume functionality
+  version: 1.0.0
+  repository: test-repo
+
+environment:
+  node_version: "18"
+  python_version: "3.11"
+  package_manager: npm
+
+phases:
+  - id: phase1
+    name: Setup Phase
+    description: Initial setup
+    depends_on: []
+    completion_criteria: all_tasks_done
+    tasks:
+      - id: task1
+        name: Create README
+        description: Create basic README
+        assigned_agent: copilot
+        assigned_model: grok-fast
+        depends_on: []
+        acceptance_criteria:
+          - README exists
+        files_to_create:
+          - README.md
+        estimated_complexity: low
+    tests:
+      - test_id: test1
+        test_name: Basic Test
+        test_type: integration
+        test_scenarios:
+          - scenario: Check README exists
+        critical: false
+
+  - id: phase2
+    name: Development Phase
+    description: Main development
+    depends_on:
+      - phase1
+    completion_criteria: all_tasks_done
+    tasks:
+      - id: task2
+        name: Create Source Files
+        description: Add main source files
+        assigned_agent: roo
+        assigned_model: sonnet-4.5
+        depends_on: []
+        acceptance_criteria:
+          - Source files created
+        files_to_create:
+          - src/main.js
+          - src/utils.js
+        estimated_complexity: medium
+    tests:
+      - test_id: test2
+        test_name: Source Test
+        test_type: integration
+        test_scenarios:
+          - scenario: Check source files
+        critical: false
+
+  - id: phase3
+    name: Testing Phase
+    description: Final testing
+    depends_on:
+      - phase2
+    completion_criteria: all_tasks_done
+    tasks:
+      - id: task3
+        name: Create Tests
+        description: Add test files
+        assigned_agent: copilot
+        assigned_model: grok-fast
+        depends_on: []
+        acceptance_criteria:
+          - Test files created
+        files_to_create:
+          - tests/main.test.js
+        estimated_complexity: low
+    tests:
+      - test_id: test3
+        test_name: Final Test
+        test_type: integration
+        test_scenarios:
+          - scenario: Check all files
+        critical: true
+
+config:
+  max_retries: 3
+  timeout: 300
+  agent_timeout: 600
+  test_timeout: 120
+
+metadata:
+  created_by: test
+  tags:
+    - test
+    - resume

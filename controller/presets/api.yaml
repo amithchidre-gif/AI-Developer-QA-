@@ -1,0 +1,163 @@
+display_description: "Build a REST API using frameworks like Express, FastAPI, or Django"
+
+project:
+  name: "{{project_name}}"
+  version: "1.0.0"
+  description: "{{description}}"
+  repository: "https://github.com/user/{{project_name}}"
+
+environment:
+  dev_server:
+    command: "{{framework}} run dev"
+    port: "{{port}}"
+    ready_signal: "Server running"
+  build:
+    command: "{{framework}} build"
+    required_for_test: true
+  database:
+    command: "{{database}} start"
+    port: "{{db_port}}"
+    ready_signal: "Database ready"
+
+phases:
+  - id: "setup"
+    name: "API Setup"
+    description: "Initialize the API project"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "init_project"
+        name: "Initialize {{framework}} API project"
+        description: "Create new {{framework}} project with basic API structure"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Project initialized", "Dependencies installed", "Basic server running"]
+        files_to_create: ["app.py", "requirements.txt", "config.py"]
+        commands: ["{{framework}} new {{project_name}}"]
+        estimated_complexity: "low"
+    tests: []
+
+  - id: "endpoints"
+    name: "API Endpoints"
+    description: "Create REST API endpoints"
+    depends_on: ["setup"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "auth_endpoints"
+        name: "Authentication endpoints"
+        description: "Implement login, register, and token refresh endpoints"
+        assigned_agent: "{{default_agents.complex}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["JWT authentication working", "User registration complete", "Login/logout functional"]
+        files_to_create: ["routes/auth.py", "models/user.py", "utils/jwt.py"]
+        estimated_complexity: "high"
+
+      - id: "resource_endpoints"
+        name: "Resource CRUD endpoints"
+        description: "Create endpoints for main resources (users, posts, etc.)"
+        assigned_agent: "{{default_agents.complex}}"
+        assigned_model: "grok-fast"
+        depends_on: ["auth_endpoints"]
+        acceptance_criteria: ["CRUD operations implemented", "Proper HTTP status codes", "Input validation"]
+        files_to_create: ["routes/resources.py", "models/resource.py", "schemas/resource.py"]
+        estimated_complexity: "high"
+    tests: []
+
+  - id: "database"
+    name: "Database Integration"
+    description: "Set up database models and migrations"
+    depends_on: ["endpoints"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "models"
+        name: "Create database models"
+        description: "Define ORM models for all entities"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Models defined", "Relationships configured", "Migrations created"]
+        files_to_create: ["models/__init__.py", "migrations/001_initial.py"]
+        estimated_complexity: "medium"
+
+      - id: "seed_data"
+        name: "Add seed data"
+        description: "Populate database with initial data"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: ["models"]
+        acceptance_criteria: ["Seed data inserted", "Database ready for testing"]
+        files_to_create: ["scripts/seed.py", "data/seed_data.json"]
+        estimated_complexity: "low"
+    tests: []
+
+  - id: "testing"
+    name: "API Testing"
+    description: "Add comprehensive API tests"
+    depends_on: ["database"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "unit_tests"
+        name: "Unit tests for endpoints"
+        description: "Test individual endpoint functions"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Unit tests written", "All endpoints tested"]
+        files_to_create: ["tests/test_auth.py", "tests/test_resources.py", "tests/conftest.py"]
+        estimated_complexity: "medium"
+
+      - id: "integration_tests"
+        name: "Integration tests"
+        description: "Test full API workflows"
+        assigned_agent: "{{default_agents.simple}}"
+        assigned_model: "grok-fast"
+        depends_on: ["unit_tests"]
+        acceptance_criteria: ["Integration tests passing", "API documentation generated"]
+        files_to_create: ["tests/integration/test_workflows.py", "docs/api.md"]
+        estimated_complexity: "medium"
+    tests: []
+
+default_agents:
+  simple: "copilot"
+  complex: "roo"
+
+required_inputs:
+  - "project_name"
+  - "description"
+  - "framework"
+  - "port"
+  - "database"
+  - "db_port"
+
+optional_inputs:
+  - "repository"
+
+config:
+  framework: "{{framework}}"
+  port: "{{port}}"
+  database: "{{database}}"
+  db_port: "{{db_port}}"
+  default_agent: "{{default_agents.simple}}"
+  model_assignment:
+    low: "grok-fast"
+    medium: "grok-fast"
+    high: "sonnet-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types: ["syntax", "imports", "types"]
+  testing:
+    playwright_config:
+      headless: true
+      browser: "chromium"
+  notifications: {}
+
+metadata:
+  preset_version: "1.0"
+  created_by: "AI Project Controller"
+  description: "{{description}}"
+  created_at: "2024-01-01T00:00:00Z"
+  last_modified: "2024-01-01T00:00:00Z"
+  schema_version: "1.0"

@@ -1,0 +1,294 @@
+project:
+  name: "Todo List App"
+  version: "1.0.0"
+  description: "A simple, responsive todo list application built with Next.js 14, TypeScript, and Tailwind CSS"
+  repository: "https://github.com/example/todo-app"
+
+environment:
+  dev_server:
+    command: "npm run dev"
+    port: 3000
+    ready_signal: "Ready - http://localhost:3000"
+  build:
+    command: "npm run build"
+    required_for_test: true
+  test:
+    command: "npm test"
+    coverage_required: true
+
+phases:
+  - id: "setup"
+    name: "Project Setup"
+    description: "Initialize Next.js project with TypeScript and Tailwind CSS"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "init-nextjs"
+        name: "Initialize Next.js 14 Project"
+        description: "Create new Next.js project with TypeScript and App Router"
+        assigned_agent: "copilot"
+        assigned_model: "sonnet-4.5"
+        depends_on: []
+        acceptance_criteria:
+          - "Next.js project created with TypeScript"
+          - "App Router structure in place"
+          - "package.json contains correct dependencies"
+        files_to_create:
+          - "package.json"
+          - "next.config.js"
+          - "tsconfig.json"
+          - "app/layout.tsx"
+          - "app/page.tsx"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "package.json"
+            - "next.config.js"
+            - "tsconfig.json"
+            - "app/layout.tsx"
+            - "app/page.tsx"
+
+      - id: "setup-tailwind"
+        name: "Setup Tailwind CSS"
+        description: "Install and configure Tailwind CSS for styling"
+        assigned_agent: "roo"
+        assigned_model: "grok-fast"
+        depends_on: ["init-nextjs"]
+        acceptance_criteria:
+          - "Tailwind CSS installed and configured"
+          - "Global styles applied"
+          - "Responsive design utilities available"
+        files_to_create:
+          - "tailwind.config.js"
+          - "app/globals.css"
+        estimated_complexity: "low"
+        outputs:
+          expected_files:
+            - "tailwind.config.js"
+            - "app/globals.css"
+
+      - id: "create-components"
+        name: "Create Basic Component Structure"
+        description: "Set up reusable components and TypeScript interfaces"
+        assigned_agent: "copilot"
+        assigned_model: "sonnet-4.5"
+        depends_on: ["init-nextjs"]
+        acceptance_criteria:
+          - "Todo interface defined"
+          - "Basic component files created"
+          - "Component folder structure established"
+        files_to_create:
+          - "components/TodoItem.tsx"
+          - "components/TodoList.tsx"
+          - "components/AddTodo.tsx"
+          - "types/todo.ts"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "components/TodoItem.tsx"
+            - "components/TodoList.tsx"
+            - "components/AddTodo.tsx"
+            - "types/todo.ts"
+    tests:
+      - id: "setup-smoke-test"
+        name: "Setup Smoke Test"
+        type: "smoke"
+        test_file: "tests/setup.test.js"
+        description: "Verify basic project setup and build"
+        test_scenarios:
+          - "Project builds without errors"
+          - "Development server starts successfully"
+          - "Basic page renders"
+        critical: true
+
+  - id: "core-features"
+    name: "Core Features"
+    description: "Implement main todo functionality with local storage"
+    depends_on: ["setup"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "local-storage"
+        name: "Implement Local Storage"
+        description: "Add local storage utilities for todo persistence"
+        assigned_agent: "roo"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "Local storage hooks created"
+          - "Data persists between sessions"
+          - "Error handling for storage failures"
+        files_to_create:
+          - "hooks/useLocalStorage.ts"
+          - "utils/storage.ts"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "hooks/useLocalStorage.ts"
+            - "utils/storage.ts"
+
+      - id: "add-todo"
+        name: "Add Todo Functionality"
+        description: "Implement ability to add new todos"
+        assigned_agent: "copilot"
+        assigned_model: "sonnet-4.5"
+        depends_on: ["local-storage"]
+        acceptance_criteria:
+          - "Add todo form works"
+          - "New todos appear in list"
+          - "Form validation implemented"
+          - "Enter key submits form"
+        files_to_create: []
+        estimated_complexity: "medium"
+        outputs:
+          expected_files: []
+
+      - id: "complete-todo"
+        name: "Mark Todo Complete"
+        description: "Implement toggle complete functionality"
+        assigned_agent: "roo"
+        assigned_model: "grok-fast"
+        depends_on: ["add-todo"]
+        acceptance_criteria:
+          - "Checkbox toggles todo state"
+          - "Visual indication of completed todos"
+          - "Completed todos styled differently"
+        files_to_create: []
+        estimated_complexity: "low"
+        outputs:
+          expected_files: []
+
+      - id: "delete-todo"
+        name: "Delete Todo Functionality"
+        description: "Implement ability to delete todos"
+        assigned_agent: "copilot"
+        assigned_model: "sonnet-4.5"
+        depends_on: ["add-todo"]
+        acceptance_criteria:
+          - "Delete button removes todo"
+          - "Confirmation dialog for delete"
+          - "Todo removed from storage"
+        files_to_create: []
+        estimated_complexity: "low"
+        outputs:
+          expected_files: []
+
+      - id: "filter-todos"
+        name: "Filter Todos"
+        description: "Add filtering by all/active/completed"
+        assigned_agent: "roo"
+        assigned_model: "grok-fast"
+        depends_on: ["complete-todo"]
+        acceptance_criteria:
+          - "Filter buttons work correctly"
+          - "Active filter shows only incomplete"
+          - "Completed filter shows only complete"
+          - "All filter shows everything"
+        files_to_create:
+          - "components/TodoFilter.tsx"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "components/TodoFilter.tsx"
+    tests:
+      - id: "core-functionality-test"
+        name: "Core Functionality Test"
+        type: "integration"
+        test_file: "tests/todo-core.test.js"
+        description: "Test all core todo operations"
+        test_scenarios:
+          - "Add todo works"
+          - "Mark complete works"
+          - "Delete todo works"
+          - "Filter functionality works"
+          - "Data persists in local storage"
+        critical: true
+
+  - id: "polish"
+    name: "Polish & Optimization"
+    description: "Add finishing touches, responsive design, and optimizations"
+    depends_on: ["core-features"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "responsive-design"
+        name: "Responsive Design"
+        description: "Make app work well on mobile and desktop"
+        assigned_agent: "copilot"
+        assigned_model: "sonnet-4.5"
+        depends_on: []
+        acceptance_criteria:
+          - "Mobile-friendly layout"
+          - "Tablet breakpoints work"
+          - "Desktop layout optimized"
+        files_to_create: []
+        estimated_complexity: "medium"
+        outputs:
+          expected_files: []
+
+      - id: "animations"
+        name: "Add Animations & Transitions"
+        description: "Add smooth transitions and micro-interactions"
+        assigned_agent: "roo"
+        assigned_model: "grok-fast"
+        depends_on: ["responsive-design"]
+        acceptance_criteria:
+          - "Todo items have enter/exit animations"
+          - "Filter transitions smooth"
+          - "Hover states implemented"
+        files_to_create: []
+        estimated_complexity: "low"
+        outputs:
+          expected_files: []
+
+      - id: "accessibility"
+        name: "Accessibility Improvements"
+        description: "Add ARIA labels, keyboard navigation, and screen reader support"
+        assigned_agent: "copilot"
+        assigned_model: "sonnet-4.5"
+        depends_on: ["responsive-design"]
+        acceptance_criteria:
+          - "Keyboard navigation works"
+          - "Screen reader compatible"
+          - "Color contrast meets WCAG standards"
+          - "Focus indicators visible"
+        files_to_create: []
+        estimated_complexity: "medium"
+        outputs:
+          expected_files: []
+    tests:
+      - id: "ui-polish-test"
+        name: "UI Polish Test"
+        type: "ui"
+        test_file: "tests/ui-polish.test.js"
+        description: "Test visual polish and user experience"
+        test_scenarios:
+          - "Responsive design works on different screen sizes"
+          - "Animations and transitions smooth"
+          - "Accessibility features work"
+          - "Visual hierarchy clear"
+        critical: false
+
+config:
+  default_agent: "copilot"
+  model_assignment:
+    low: "grok-fast"
+    medium: "sonnet-4.5"
+    high: "opus-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types: ["syntax", "import", "type", "logic"]
+  testing:
+    playwright_config:
+      headless: true
+      browser: "chromium"
+      timeout: 30000
+      viewport:
+        width: 1280
+        height: 720
+  notifications: {}
+
+metadata:
+  created_at: "2025-12-18T01:54:00Z"
+  created_by: "ai-project-controller"
+  last_modified: "2025-12-18T01:54:00Z"
+  schema_version: "1.0"

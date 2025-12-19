@@ -1,0 +1,165 @@
+# Test scenarios for test-agent testing
+scenarios:
+  - scenario_id: "basic-navigation"
+    scenario_name: "Basic Navigation Test"
+    description: "Navigate to the application and verify basic elements are present"
+    steps:
+      - action: "navigate"
+        description: "Navigate to the application homepage"
+        parameters:
+          url: "http://localhost:3000"
+          wait_for: "domcontentloaded"
+      - action: "assert_exists"
+        description: "Verify main heading exists"
+        parameters:
+          selector: "h1"
+      - action: "assert_text"
+        description: "Verify welcome message"
+        parameters:
+          text: "Welcome"
+      - action: "screenshot"
+        description: "Take screenshot of homepage"
+        parameters:
+          name: "homepage"
+
+  - scenario_id: "user-registration"
+    scenario_name: "User Registration Flow"
+    description: "Test the complete user registration process"
+    steps:
+      - action: "navigate"
+        description: "Go to registration page"
+        parameters:
+          url: "http://localhost:3000/register"
+      - action: "type"
+        description: "Enter username"
+        parameters:
+          selector: "#username"
+          text: "testuser"
+      - action: "type"
+        description: "Enter email"
+        parameters:
+          selector: "#email"
+          text: "test@example.com"
+      - action: "type"
+        description: "Enter password"
+        parameters:
+          selector: "#password"
+          text: "password123"
+      - action: "click"
+        description: "Submit registration form"
+        parameters:
+          selector: "button[type='submit']"
+      - action: "wait_for"
+        description: "Wait for success message"
+        parameters:
+          selector: ".success-message"
+      - action: "assert_text"
+        description: "Verify registration success"
+        parameters:
+          text: "Registration successful"
+
+  - scenario_id: "data-validation"
+    scenario_name: "Form Data Validation"
+    description: "Test form validation with invalid data"
+    steps:
+      - action: "navigate"
+        description: "Go to form page"
+        parameters:
+          url: "http://localhost:3000/form"
+      - action: "click"
+        description: "Try to submit empty form"
+        parameters:
+          selector: "button[type='submit']"
+      - action: "assert_exists"
+        description: "Verify error messages appear"
+        parameters:
+          selector: ".error-message"
+      - action: "assert_text"
+        description: "Verify specific error message"
+        parameters:
+          text: "This field is required"
+
+  - scenario_id: "file-upload"
+    scenario_name: "File Upload Functionality"
+    description: "Test file upload feature"
+    steps:
+      - action: "navigate"
+        description: "Go to upload page"
+        parameters:
+          url: "http://localhost:3000/upload"
+      - action: "upload"
+        description: "Upload a test file"
+        parameters:
+          selector: "#file-input"
+          file: "test-document.pdf"
+      - action: "click"
+        description: "Submit upload form"
+        parameters:
+          selector: "button[type='submit']"
+      - action: "wait_for"
+        description: "Wait for upload completion"
+        parameters:
+          selector: ".upload-success"
+      - action: "assert_text"
+        description: "Verify upload success"
+        parameters:
+          text: "File uploaded successfully"
+
+  - scenario_id: "error-handling"
+    scenario_name: "Error Handling Test"
+    description: "Test application error handling"
+    steps:
+      - action: "navigate"
+        description: "Go to non-existent page"
+        parameters:
+          url: "http://localhost:3000/nonexistent"
+      - action: "assert_exists"
+        description: "Verify 404 error page"
+        parameters:
+          selector: ".error-404"
+      - action: "assert_text"
+        description: "Verify error message"
+        parameters:
+          text: "Page not found"
+
+# Edge cases for testing
+edge_cases:
+  - scenario_id: "timeout-test"
+    scenario_name: "Timeout Handling"
+    description: "Test behavior when operations timeout"
+    steps:
+      - action: "navigate"
+        description: "Navigate to slow-loading page"
+        parameters:
+          url: "http://localhost:3000/slow-page"
+          timeout: 1000  # Very short timeout
+      - action: "assert_exists"
+        description: "This should fail due to timeout"
+        parameters:
+          selector: "#slow-element"
+
+  - scenario_id: "network-error"
+    scenario_name: "Network Error Handling"
+    description: "Test behavior during network issues"
+    steps:
+      - action: "navigate"
+        description: "Try to navigate to invalid URL"
+        parameters:
+          url: "http://invalid-domain-that-does-not-exist.com"
+      - action: "assert_exists"
+        description: "Should handle network error gracefully"
+        parameters:
+          selector: "body"  # This might not exist if navigation failed
+
+  - scenario_id: "element-not-found"
+    scenario_name: "Missing Element Handling"
+    description: "Test behavior when expected elements don't exist"
+    steps:
+      - action: "navigate"
+        description: "Go to test page"
+        parameters:
+          url: "http://localhost:3000/test"
+      - action: "assert_exists"
+        description: "Look for non-existent element"
+        parameters:
+          selector: "#non-existent-element"

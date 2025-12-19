@@ -1,0 +1,13 @@
+.vscode/**
+.vscode-test/**
+src/**
+.gitignore
+.yarnrc
+eslint.config.js
+**/*.ts
+**/*.map
+.nyc_output
+coverage
+node_modules/**
+**/.eslintrc.json
+**/*.vsix

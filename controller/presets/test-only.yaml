@@ -1,0 +1,104 @@
+display_description: "Run comprehensive tests on an existing project"
+
+project:
+  name: "{{project_name}}"
+  version: "1.0.0"
+  description: "{{description}}"
+  repository: "https://github.com/user/{{project_name}}"
+
+environment:
+  dev_server:
+    command: "echo 'Test environment ready'"
+    port: 3000
+    ready_signal: "ready"
+  build:
+    command: "{{test_framework}} build"
+    required_for_test: true
+  test_runner:
+    command: "{{test_framework}} run"
+    required_for_test: true
+
+phases:
+  - id: "testing"
+    name: "Testing Phase"
+    description: "Run comprehensive tests on existing project"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "setup_test_env"
+        name: "Setup test environment"
+        description: "Prepare environment for testing"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Test environment ready", "Dependencies installed"]
+        files_to_create: ["test-results/setup.log"]
+        estimated_complexity: "low"
+
+      - id: "run_unit_tests"
+        name: "Run unit tests"
+        description: "Execute all unit tests"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["setup_test_env"]
+        acceptance_criteria: ["Unit tests executed", "Results recorded"]
+        files_to_create: ["test-results/unit-tests.xml", "test-results/unit-coverage.html"]
+        estimated_complexity: "medium"
+
+      - id: "run_integration_tests"
+        name: "Run integration tests"
+        description: "Execute integration and end-to-end tests"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["run_unit_tests"]
+        acceptance_criteria: ["Integration tests executed", "E2E tests completed"]
+        files_to_create: ["test-results/integration-tests.xml", "test-results/e2e-screenshots/"]
+        estimated_complexity: "high"
+
+      - id: "generate_report"
+        name: "Generate test report"
+        description: "Create comprehensive test report"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["run_integration_tests"]
+        acceptance_criteria: ["Report generated", "Coverage metrics included", "Screenshots captured"]
+        files_to_create: ["test-results/final-report.html", "test-results/coverage-summary.json"]
+        estimated_complexity: "low"
+    tests: []
+
+default_agents:
+  simple: "copilot"
+  complex: "copilot"
+
+required_inputs:
+  - "project_name"
+  - "description"
+  - "test_framework"
+
+optional_inputs:
+  - "repository"
+
+config:
+  test_framework: "{{test_framework}}"
+  default_agent: "{{default_agents.simple}}"
+  model_assignment:
+    low: "grok-fast"
+    medium: "grok-fast"
+    high: "sonnet-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types: ["syntax", "imports", "types"]
+  testing:
+    playwright_config:
+      headless: true
+      browser: "chromium"
+  notifications: {}
+
+metadata:
+  preset_version: "1.0"
+  created_by: "AI Project Controller"
+  description: "{{description}}"
+  created_at: "2024-01-01T00:00:00Z"
+  last_modified: "2024-01-01T00:00:00Z"
+  schema_version: "1.0"

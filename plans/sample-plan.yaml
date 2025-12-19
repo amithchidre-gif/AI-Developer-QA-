@@ -1,0 +1,287 @@
+project:
+  name: "todo-list-app"
+  version: "1.0.0"
+  description: "A simple todo list application built with Next.js and Tailwind CSS"
+  repository: "https://github.com/example/todo-list-app"
+
+environment:
+  dev_server:
+    command: "npm run dev"
+    port: 3000
+    ready_signal: "Ready - started server on 0.0.0.0:3000"
+  build:
+    command: "npm run build"
+    required_for_test: true
+
+phases:
+  - id: "setup"
+    name: "Project Setup"
+    description: "Initialize Next.js project with Tailwind CSS and basic structure"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "init-nextjs"
+        name: "Initialize Next.js Project"
+        description: "Create new Next.js project with TypeScript support"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "Next.js project created with TypeScript"
+          - "package.json contains Next.js dependencies"
+          - "Basic folder structure exists (pages/, components/)"
+        files_to_create:
+          - "package.json"
+          - "next.config.js"
+          - "tsconfig.json"
+          - "pages/index.tsx"
+        estimated_complexity: "low"
+        outputs:
+          expected_files:
+            - "package.json"
+            - "pages/index.tsx"
+      - id: "setup-tailwind"
+        name: "Setup Tailwind CSS"
+        description: "Install and configure Tailwind CSS for styling"
+        assigned_agent: "roo"
+        assigned_model: "sonnet-4.5"
+        depends_on: ["init-nextjs"]
+        acceptance_criteria:
+          - "Tailwind CSS installed and configured"
+          - "Global styles imported"
+          - "Basic Tailwind classes work in components"
+        files_to_create:
+          - "tailwind.config.js"
+          - "styles/globals.css"
+        estimated_complexity: "low"
+        outputs:
+          expected_files:
+            - "tailwind.config.js"
+            - "styles/globals.css"
+      - id: "create-layout"
+        name: "Create App Layout"
+        description: "Create main layout component with header and container"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["setup-tailwind"]
+        acceptance_criteria:
+          - "Layout component created"
+          - "Header with app title"
+          - "Responsive container structure"
+          - "Basic Tailwind styling applied"
+        files_to_create:
+          - "components/Layout.tsx"
+          - "components/Header.tsx"
+        estimated_complexity: "low"
+        outputs:
+          expected_files:
+            - "components/Layout.tsx"
+            - "components/Header.tsx"
+    tests:
+      - id: "setup-smoke-test"
+        name: "Setup Smoke Test"
+        type: "smoke"
+        test_file: "tests/setup.test.js"
+        description: "Verify basic project setup and dev server starts"
+        test_scenarios:
+          - "Project builds without errors"
+          - "Dev server starts on port 3000"
+          - "Basic page renders without crashes"
+        critical: true
+
+  - id: "crud"
+    name: "Todo CRUD Operations"
+    description: "Implement create, read, update, delete operations for todos"
+    depends_on: ["setup"]
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "todo-state"
+        name: "Todo State Management"
+        description: "Create React state for managing todo items"
+        assigned_agent: "roo"
+        assigned_model: "sonnet-4.5"
+        depends_on: []
+        acceptance_criteria:
+          - "Todo state hook created"
+          - "Add/remove todo functions implemented"
+          - "State persists during component lifecycle"
+        files_to_create:
+          - "hooks/useTodos.ts"
+          - "types/todo.ts"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "hooks/useTodos.ts"
+            - "types/todo.ts"
+      - id: "todo-form"
+        name: "Todo Input Form"
+        description: "Create form component for adding new todos"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["todo-state"]
+        acceptance_criteria:
+          - "Form component with input field"
+          - "Submit button functionality"
+          - "Form validation for empty inputs"
+          - "New todos added to state"
+        files_to_create:
+          - "components/TodoForm.tsx"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "components/TodoForm.tsx"
+      - id: "todo-list"
+        name: "Todo List Display"
+        description: "Create component to display list of todos with actions"
+        assigned_agent: "roo"
+        assigned_model: "sonnet-4.5"
+        depends_on: ["todo-state"]
+        acceptance_criteria:
+          - "Todo list component renders todos"
+          - "Complete/incomplete toggle works"
+          - "Delete todo functionality"
+          - "Empty state message when no todos"
+        files_to_create:
+          - "components/TodoList.tsx"
+          - "components/TodoItem.tsx"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "components/TodoList.tsx"
+            - "components/TodoItem.tsx"
+    tests:
+      - id: "crud-unit-tests"
+        name: "CRUD Unit Tests"
+        type: "unit"
+        test_file: "tests/crud.test.js"
+        description: "Test individual CRUD operations"
+        test_scenarios:
+          - "Add new todo"
+          - "Toggle todo completion"
+          - "Delete todo"
+          - "Form validation"
+        test_data:
+          - "Sample todo items"
+          - "Edge cases (empty strings, special characters)"
+        critical: true
+      - id: "crud-integration-test"
+        name: "CRUD Integration Test"
+        type: "integration"
+        test_file: "tests/crud.integration.test.js"
+        description: "Test complete CRUD workflow"
+        test_scenarios:
+          - "Add multiple todos"
+          - "Complete and delete todos"
+          - "State consistency across operations"
+        critical: true
+
+  - id: "persistence"
+    name: "Local Storage Persistence"
+    description: "Implement local storage to persist todos between sessions"
+    depends_on: ["crud"]
+    completion_criteria: "tests_pass"
+    tasks:
+      - id: "storage-hook"
+        name: "Storage Hook"
+        description: "Create custom hook for local storage operations"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria:
+          - "useLocalStorage hook created"
+          - "Save/load data to/from localStorage"
+          - "Error handling for storage failures"
+          - "TypeScript types for storage operations"
+        files_to_create:
+          - "hooks/useLocalStorage.ts"
+        estimated_complexity: "medium"
+        outputs:
+          expected_files:
+            - "hooks/useLocalStorage.ts"
+      - id: "integrate-storage"
+        name: "Integrate Storage with Todos"
+        description: "Connect local storage to todo state management"
+        assigned_agent: "roo"
+        assigned_model: "sonnet-4.5"
+        depends_on: ["storage-hook"]
+        acceptance_criteria:
+          - "Todos persist between page reloads"
+          - "Storage integration doesn't break existing functionality"
+          - "Graceful fallback if storage unavailable"
+          - "Data migration for existing todos"
+        files_to_create:
+          - "hooks/useTodosWithStorage.ts"
+        estimated_complexity: "high"
+        outputs:
+          expected_files:
+            - "hooks/useTodosWithStorage.ts"
+      - id: "storage-cleanup"
+        name: "Storage Cleanup Utilities"
+        description: "Add utilities for clearing storage and data management"
+        assigned_agent: "copilot"
+        assigned_model: "grok-fast"
+        depends_on: ["integrate-storage"]
+        acceptance_criteria:
+          - "Clear all data function"
+          - "Export/import todo data"
+          - "Storage size monitoring"
+          - "User confirmation for destructive operations"
+        files_to_create:
+          - "utils/storage.ts"
+        estimated_complexity: "low"
+        outputs:
+          expected_files:
+            - "utils/storage.ts"
+    tests:
+      - id: "storage-unit-tests"
+        name: "Storage Unit Tests"
+        type: "unit"
+        test_file: "tests/storage.test.js"
+        description: "Test storage operations in isolation"
+        test_scenarios:
+          - "Save data to localStorage"
+          - "Load data from localStorage"
+          - "Handle storage quota exceeded"
+          - "Handle corrupted data"
+        test_data:
+          - "Valid todo data"
+          - "Corrupted JSON strings"
+          - "Large data sets"
+        critical: true
+      - id: "persistence-e2e-test"
+        name: "Persistence End-to-End Test"
+        type: "e2e"
+        test_file: "tests/persistence.e2e.test.js"
+        description: "Test complete persistence workflow"
+        test_scenarios:
+          - "Add todos, reload page, verify persistence"
+          - "Modify todos, reload, verify changes"
+          - "Clear storage, verify clean state"
+          - "Test with storage disabled"
+        critical: true
+
+config:
+  default_agent: "copilot"
+  model_assignment:
+    low: "grok-fast"
+    medium: "sonnet-4.5"
+    high: "opus-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types: ["lint", "import", "type", "logic"]
+  testing:
+    playwright_config:
+      headless: true
+      browser: "chromium"
+      timeout: 30000
+      viewport:
+        width: 1280
+        height: 720
+  notifications: {}
+
+metadata:
+  created_at: "2025-12-18T14:00:00Z"
+  created_by: "ai-project-controller"
+  last_modified: "2025-12-18T14:00:00Z"
+  schema_version: "1.0"

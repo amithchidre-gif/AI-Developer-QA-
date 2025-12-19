@@ -1,0 +1,5 @@
+# Corrupt Image File
+# This represents a corrupt file for testing purposes
+# In a real scenario, this would be a corrupted .jpg file
+# File: test-corrupt.jpg
+# Status: Corrupted (should be rejected)

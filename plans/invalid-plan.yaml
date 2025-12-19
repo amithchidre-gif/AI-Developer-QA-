@@ -1,0 +1,60 @@
+project:
+  name: "invalid-app"
+  version: "1.0.0"
+  description: "An invalid project plan"
+  repository: "https://github.com/example/invalid-app"
+
+environment:
+  dev_server:
+    command: "python -m http.server"
+    port: 8000
+    ready_signal: "Server started"
+  build:
+    command: "python setup.py build"
+    required_for_test: true
+
+phases:
+  - id: "phase1"
+    name: "First Phase"
+    description: "First phase"
+    depends_on: []
+    completion_criteria: "all_tasks_done"
+    tasks:
+      - id: "task1"
+        name: "Task 1"
+        description: "First task"
+        assigned_agent: "invalid_agent"  # Invalid agent
+        assigned_model: "grok-fast"
+        depends_on: []
+        acceptance_criteria: ["Task completed"]
+        files_to_create: ["file1.txt"]
+        estimated_complexity: "low"
+    tests: []
+  - id: "phase1"  # Duplicate phase ID
+    name: "Second Phase"
+    description: "Duplicate phase"
+    depends_on: []
+    completion_criteria: "tests_pass"
+    tasks: []
+    tests: []
+
+config:
+  default_agent: "copilot"
+  model_assignment:
+    low: "grok-fast"
+    medium: "sonnet-4.5"
+    high: "opus-4.5"
+  retry:
+    max_attempts: 3
+    auto_fix_enabled: true
+    auto_fix_types: ["syntax"]
+  testing:
+    playwright_config:
+      headless: true
+  notifications: {}
+
+metadata:
+  created_at: "2025-12-18T12:00:00Z"
+  created_by: "test"
+  last_modified: "2025-12-18T12:00:00Z"
+  schema_version: "1.0"

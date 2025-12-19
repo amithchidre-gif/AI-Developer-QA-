@@ -1,0 +1,214 @@
+2025-12-19 08:32:01 - project-controller - INFO - __init__:103 - ProjectController initialized
+2025-12-19 08:32:01 - project-controller - INFO - initialize:113 - Initializing project controller...
+2025-12-19 08:32:01 - project-controller - INFO - _load_project_plan:364 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:32:09 - project-controller - INFO - __init__:103 - ProjectController initialized
+2025-12-19 08:32:09 - project-controller - INFO - initialize:113 - Initializing project controller...
+2025-12-19 08:32:09 - project-controller - INFO - _load_project_plan:364 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:32:09 - project-controller - INFO - _load_project_plan:376 - Loaded project plan: Sample Project
+2025-12-19 08:32:09 - project-controller - INFO - _initialize_state_manager:395 - Created new project state
+2025-12-19 08:32:09 - project-controller - INFO - _validate_plan:484 - Project plan validation passed
+2025-12-19 08:32:09 - project-controller - INFO - _setup_agent_directories:455 - Agent directories setup complete
+2025-12-19 08:32:09 - project-controller - INFO - _initialize_dev_server:435 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:32:09 - project-controller - INFO - initialize:142 - Project controller initialized successfully
+2025-12-19 08:32:25 - project-controller - INFO - __init__:103 - ProjectController initialized
+2025-12-19 08:32:25 - project-controller - INFO - initialize:113 - Initializing project controller...
+2025-12-19 08:32:25 - project-controller - INFO - _load_project_plan:364 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:32:25 - project-controller - INFO - _load_project_plan:376 - Loaded project plan: Sample Project
+2025-12-19 08:32:25 - project-controller - INFO - _initialize_state_manager:391 - Loaded existing project state
+2025-12-19 08:32:25 - project-controller - INFO - _validate_plan:484 - Project plan validation passed
+2025-12-19 08:32:25 - project-controller - INFO - _setup_agent_directories:455 - Agent directories setup complete
+2025-12-19 08:32:25 - project-controller - INFO - _initialize_dev_server:435 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:32:25 - project-controller - INFO - initialize:142 - Project controller initialized successfully
+2025-12-19 08:32:25 - project-controller - INFO - initialize:113 - Initializing project controller...
+2025-12-19 08:32:25 - project-controller - INFO - _load_project_plan:364 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:32:25 - project-controller - INFO - _load_project_plan:376 - Loaded project plan: Sample Project
+2025-12-19 08:32:25 - project-controller - INFO - _initialize_state_manager:391 - Loaded existing project state
+2025-12-19 08:32:25 - project-controller - INFO - _validate_plan:484 - Project plan validation passed
+2025-12-19 08:32:25 - project-controller - INFO - _setup_agent_directories:455 - Agent directories setup complete
+2025-12-19 08:32:25 - project-controller - INFO - _initialize_dev_server:435 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:32:25 - project-controller - INFO - initialize:142 - Project controller initialized successfully
+2025-12-19 08:33:13 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 08:33:13 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:33:13 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:33:13 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:33:13 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:33:13 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:33:13 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:33:13 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:33:13 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:33:22 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 08:33:22 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:33:22 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:33:22 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:33:22 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:33:22 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:33:22 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:33:22 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:33:22 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:33:22 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:33:22 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:33:22 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:33:22 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:33:22 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:33:22 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:33:22 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:33:22 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:33:37 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 08:33:37 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:33:37 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:33:37 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:33:37 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:33:37 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:33:37 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:33:37 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:33:37 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:33:41 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 08:33:41 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:33:41 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:33:41 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:33:41 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:33:41 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:33:41 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:33:41 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:33:41 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:33:41 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:33:41 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:33:41 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:33:41 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:33:41 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:33:41 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:33:41 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:33:41 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:33:41 - project-controller - INFO - execute_project:203 - Starting project execution...
+2025-12-19 08:33:41 - project-controller - INFO - _execute_all_phases:552 - Starting phase execution loop...
+2025-12-19 08:33:41 - project-controller - INFO - _execute_all_phases:555 - Phase execution order: ['phase1']
+2025-12-19 08:33:41 - project-controller - INFO - _execute_all_phases:592 - Executing phase: Initial Setup
+2025-12-19 08:33:41 - project-controller - ERROR - _execute_all_phases:598 - Phase phase1 execution failed
+2025-12-19 08:33:41 - project-controller - ERROR - execute_project:218 - Project execution failed
+2025-12-19 08:33:41 - project-controller - INFO - execute_project:230 - Stopping project execution
+2025-12-19 08:33:53 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 08:33:53 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:33:53 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:33:53 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:33:53 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:33:53 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:33:53 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:33:53 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:33:53 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:33:53 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:33:53 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:33:53 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:33:53 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:33:53 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:33:53 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:33:53 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:33:53 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:33:53 - project-controller - INFO - execute_project:203 - Starting project execution...
+2025-12-19 08:33:53 - project-controller - INFO - _execute_all_phases:552 - Starting phase execution loop...
+2025-12-19 08:33:53 - project-controller - INFO - _execute_all_phases:555 - Phase execution order: ['phase1']
+2025-12-19 08:33:53 - project-controller - INFO - _execute_all_phases:592 - Executing phase: Initial Setup
+2025-12-19 08:41:59 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 08:41:59 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:41:59 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:41:59 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:41:59 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:41:59 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:41:59 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:41:59 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:41:59 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:41:59 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:41:59 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:41:59 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:41:59 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:41:59 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:41:59 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:41:59 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:41:59 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:41:59 - project-controller - INFO - execute_project:203 - Starting project execution...
+2025-12-19 08:41:59 - project-controller - INFO - _execute_all_phases:552 - Starting phase execution loop...
+2025-12-19 08:41:59 - project-controller - INFO - _execute_all_phases:555 - Phase execution order: ['phase1']
+2025-12-19 08:41:59 - project-controller - INFO - _execute_all_phases:592 - Executing phase: Initial Setup
+2025-12-19 08:50:16 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 08:50:16 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:50:16 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:50:16 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:50:16 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:50:16 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:50:16 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:50:16 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:50:16 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:50:16 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 08:50:16 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 08:50:16 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 08:50:16 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 08:50:16 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 08:50:16 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 08:50:16 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 08:50:16 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 08:50:16 - project-controller - INFO - execute_project:203 - Starting project execution...
+2025-12-19 08:50:16 - project-controller - INFO - _execute_all_phases:552 - Starting phase execution loop...
+2025-12-19 08:50:16 - project-controller - INFO - _execute_all_phases:555 - Phase execution order: ['phase1']
+2025-12-19 08:50:16 - project-controller - INFO - _execute_all_phases:592 - Executing phase: Initial Setup
+2025-12-19 09:01:03 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 09:01:03 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 09:01:03 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 09:01:03 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 09:01:03 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 09:01:03 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 09:01:03 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 09:01:03 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 09:01:03 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 09:01:03 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 09:01:03 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 09:01:03 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 09:01:03 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 09:01:03 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 09:01:03 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 09:01:03 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 09:01:03 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 09:01:03 - project-controller - INFO - execute_project:203 - Starting project execution...
+2025-12-19 09:01:03 - project-controller - INFO - _execute_all_phases:552 - Starting phase execution loop...
+2025-12-19 09:01:03 - project-controller - INFO - _execute_all_phases:555 - Phase execution order: ['phase1']
+2025-12-19 09:01:03 - project-controller - INFO - _execute_all_phases:592 - Executing phase: Initial Setup
+2025-12-19 09:07:15 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 09:07:15 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 09:07:15 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 09:07:15 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 09:07:15 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 09:07:15 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 09:07:15 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 09:07:15 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 09:07:15 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 09:07:15 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 09:07:15 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 09:07:15 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 09:07:15 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 09:07:15 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 09:07:15 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 09:07:15 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 09:07:15 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 09:07:15 - project-controller - INFO - execute_project:203 - Starting project execution...
+2025-12-19 09:07:15 - project-controller - INFO - _execute_all_phases:552 - Starting phase execution loop...
+2025-12-19 09:07:15 - project-controller - INFO - _execute_all_phases:555 - Phase execution order: ['phase1']
+2025-12-19 09:07:15 - project-controller - INFO - _execute_all_phases:592 - Executing phase: Initial Setup
+2025-12-19 09:48:30 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 09:48:30 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 09:48:30 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 09:48:30 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 09:48:30 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 09:48:30 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 09:48:30 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 09:48:30 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 09:48:30 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 09:48:30 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 09:48:30 - project-controller - INFO - _load_project_plan:367 - Loading project plan from samples\sample_plan.yaml
+2025-12-19 09:48:30 - project-controller - INFO - _load_project_plan:379 - Loaded project plan: Sample Project
+2025-12-19 09:48:30 - project-controller - INFO - _initialize_state_manager:394 - Loaded existing project state
+2025-12-19 09:48:30 - project-controller - INFO - _validate_plan:489 - Project plan validation passed
+2025-12-19 09:48:30 - project-controller - INFO - _setup_agent_directories:460 - Agent directories setup complete
+2025-12-19 09:48:30 - project-controller - INFO - _initialize_dev_server:440 - Dev server configured: python -m http.server on port 8000
+2025-12-19 09:48:30 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 09:48:30 - project-controller - INFO - execute_project:203 - Starting project execution...
+2025-12-19 09:48:30 - project-controller - INFO - _execute_all_phases:552 - Starting phase execution loop...
+2025-12-19 09:48:30 - project-controller - INFO - _execute_all_phases:555 - Phase execution order: ['phase1']
+2025-12-19 09:48:30 - project-controller - INFO - _execute_all_phases:592 - Executing phase: Initial Setup

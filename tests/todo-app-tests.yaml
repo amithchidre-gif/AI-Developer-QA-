@@ -1,0 +1,58 @@
+tests:
+  - id: test-todo-crud
+    name: Todo CRUD operations  
+    scenarios:
+      - scenario_id: add-todo
+        scenario_name: Add a new todo item
+        steps:
+          - action: type
+            description: Type 'Buy groceries' into todo input
+            parameters:
+              selector: 'input[placeholder="What needs to be done?"]'
+              text: Buy groceries
+          
+          - action: click
+            description: Click Add button
+            parameters:
+              selector: 'button:has-text("Add")'
+          
+          - action: wait_seconds
+            description: Wait for todo to appear
+            parameters:
+              seconds: 1
+          
+          - action: assert_visible
+            description: Verify 'Buy groceries' appears in list
+            parameters:
+              selector: text=Buy groceries
+      
+      - scenario_id: complete-todo
+        scenario_name: Mark todo as complete
+        steps:
+          - action: click
+            description: Click checkbox for todo
+            parameters:
+              selector: 'input[type="checkbox"]'
+          
+          - action: wait_seconds
+            description: Wait for state update
+            parameters:
+              seconds: 1
+          
+          - action: assert_exists
+            description: Verify todo text has line-through
+            parameters:
+              selector: '.line-through'
+      
+      - scenario_id: delete-todo
+        scenario_name: Delete todo item
+        steps:
+          - action: click
+            description: Click delete button
+            parameters:
+              selector: 'button:has-text("Delete")'
+          
+          - action: wait_seconds
+            description: Wait for deletion
+            parameters:
+              seconds: 1
