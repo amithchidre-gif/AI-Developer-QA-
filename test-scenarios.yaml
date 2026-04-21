@@ -4,31 +4,110 @@ tests:
     description: Test homepage loading and basic functionality
     scenarios:
       - scenario_id: "scenario_1"
-        scenario_name: "Navigate to homepage"
+        scenario_name: "form"
         steps:
           - action: "navigate"
             description: "Navigate to homepage"
-            url: "data:text/html,<html><body><h1>Test Page</h1><div id='content'>Hello World!</div></body></html>"
+            url: "http://localhost:3002/"
+          - action: "wait_for"
+            description: "Wait for page to load"
+            selector: "body"
+            timeout: 10000
           - action: "assert_visible"
-            description: "Check content is visible"
-            selector: "#content"
-          - action: "assert_text"
-            description: "Verify text content"
-            selector: "#content"
-            text: "Hello World!"
+            description: "Verify main content is visible"
+            selector: "body"
+          - action: "assert_exists"
+            description: "Verify page has loaded basic structure"
+            selector: "html"
     timeout: 30000
 
   - id: test-2
-    name: Navigation test
-    description: Test navigation elements
+    name: User Registration Flow
+    description: Test user registration functionality
     scenarios:
-      - scenario_id: "scenario_1"
-        scenario_name: "Test basic navigation"
+      - scenario_id: "scenario_2"
+        scenario_name: "User Registration Flow"
         steps:
           - action: "navigate"
-            description: "Navigate to test page"
-            url: "data:text/html,<html><body><h1>Nav Test</h1><a href='#test'>Link</a></body></html>"
+            description: "Navigate to registration page"
+            url: "http://localhost:3002/register"
+          - action: "wait_for"
+            description: "Wait for registration form"
+            selector: "form"
+            timeout: 5000
           - action: "assert_visible"
-            description: "Check link is visible"
-            selector: "a"
+            description: "Verify registration form is visible"
+            selector: "form"
+    timeout: 30000
+
+  - id: test-3
+    name: User Login Flow
+    description: Test user login functionality
+    scenarios:
+      - scenario_id: "scenario_3"
+        scenario_name: "User Login Flow"
+        steps:
+          - action: "navigate"
+            description: "Navigate to login page"
+            url: "http://localhost:3002/login"
+          - action: "wait_for"
+            description: "Wait for login form"
+            selector: "form"
+            timeout: 5000
+          - action: "assert_visible"
+            description: "Verify login form is visible"
+            selector: "form"
+    timeout: 30000
+
+  - id: test-4
+    name: Login with Invalid Credentials
+    description: Test login with invalid credentials
+    scenarios:
+      - scenario_id: "scenario_4"
+        scenario_name: "Login with Invalid Credentials"
+        steps:
+          - action: "navigate"
+            description: "Navigate to login page"
+            url: "http://localhost:3002/login"
+          - action: "wait_for"
+            description: "Wait for login form"
+            selector: "form"
+            timeout: 5000
+          - action: "type"
+            description: "Enter invalid username"
+            selector: "input[name='username']"
+            text: "invaliduser"
+          - action: "type"
+            description: "Enter invalid password"
+            selector: "input[name='password']"
+            text: "invalidpass"
+          - action: "click"
+            description: "Submit login form"
+            selector: "button[type='submit']"
+          - action: "wait_for"
+            description: "Wait for error message"
+            selector: ".error, .alert, [class*='error']"
+            timeout: 5000
+          - action: "assert_visible"
+            description: "Verify error message is shown"
+            selector: ".error, .alert, [class*='error']"
+    timeout: 30000
+
+  - id: test-5
+    name: Password Reset Request
+    description: Test password reset functionality
+    scenarios:
+      - scenario_id: "scenario_5"
+        scenario_name: "Password Reset Request"
+        steps:
+          - action: "navigate"
+            description: "Navigate to forgot password page"
+            url: "http://localhost:3002/forgot-password"
+          - action: "wait_for"
+            description: "Wait for reset form"
+            selector: "form"
+            timeout: 5000
+          - action: "assert_visible"
+            description: "Verify password reset form is visible"
+            selector: "form"
     timeout: 30000

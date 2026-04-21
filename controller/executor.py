@@ -565,11 +565,9 @@ class TaskExecutor:
                 # Emit task_started event
                 self.event_logger.emit_event("task_started",
                     project_id=self.project_id,
-                    task_id=task.id,
-                    task_name=task.name,
                     phase_id=phase.id,
-                    assigned_agent=task.agent or "default",
-                    complexity=task.complexity or "medium"
+                    task_id=task.id,
+                    task_description=task.name
                 )
 
                 # Execute the task
@@ -581,10 +579,10 @@ class TaskExecutor:
                     # Emit task_failed event
                     self.event_logger.emit_event("task_failed",
                         project_id=self.project_id,
+                        phase_id=phase.id,
                         task_id=task.id,
                         error_message="Task execution failed",
-                        attempt_number=1,
-                        max_attempts=3
+                        attempt=1
                     )
                     # Update phase status to ERROR
                     updated_state = self.state_manager.update_phase_status(phase.id, PhaseStatus.ERROR, updated_state)
@@ -603,10 +601,10 @@ class TaskExecutor:
                     # Emit task_failed event
                     self.event_logger.emit_event("task_failed",
                         project_id=self.project_id,
+                        phase_id=phase.id,
                         task_id=task.id,
                         error_message="Task did not complete within timeout",
-                        attempt_number=1,
-                        max_attempts=3
+                        attempt=1
                     )
                     updated_state = self.state_manager.update_phase_status(phase.id, PhaseStatus.ERROR, updated_state)
                     return False, updated_state
@@ -619,17 +617,17 @@ class TaskExecutor:
                     # Emit task_completed event even with verification failure
                     self.event_logger.emit_event("task_completed",
                         project_id=self.project_id,
+                        phase_id=phase.id,
                         task_id=task.id,
-                        duration_seconds=round(task_duration, 2),
-                        files_created=["task_output.txt"]  # Placeholder
+                        duration=round(task_duration, 2)
                     )
                 else:
                     # Emit task_completed event
                     self.event_logger.emit_event("task_completed",
                         project_id=self.project_id,
+                        phase_id=phase.id,
                         task_id=task.id,
-                        duration_seconds=round(task_duration, 2),
-                        files_created=["task_output.txt"]  # Placeholder
+                        duration=round(task_duration, 2)
                     )
 
             # All tasks completed, run tests
@@ -710,9 +708,7 @@ class TaskExecutor:
             # Emit test_started event
             self.event_logger.emit_event("test_started",
                 project_id=self.project_id,
-                test_id=test.id,
-                test_name=test.name,
-                phase_id=phase.id
+                test_suite_name=test.name
             )
 
             # In a real implementation, this would execute the actual test
@@ -726,9 +722,10 @@ class TaskExecutor:
                 # Emit test_completed event
                 self.event_logger.emit_event("test_completed",
                     project_id=self.project_id,
-                    test_id=test.id,
-                    passed=True,
-                    duration_seconds=round(test_duration, 2),
+                    test_suite_name=test.name,
+                    passed=1,
+                    failed=0,
+                    duration=round(test_duration, 2),
                     report_path=f"reports/test_{test.id}.xml"
                 )
                 # Update test status in state
@@ -738,7 +735,7 @@ class TaskExecutor:
                 # Emit test_failed event
                 self.event_logger.emit_event("test_failed",
                     project_id=self.project_id,
-                    test_id=test.id,
+                    test_suite_name=test.name,
                     error_message="Test execution failed"
                 )
                 state = self.state_manager.record_test_result(phase.id, test.id, False, None, state)
@@ -816,14 +813,58 @@ class TaskExecutor:
         """
         # Simulate some tests failing for demo variety
         if test.id == "setup-smoke-test":
-            # This test should pass
+            # This test should pass - simulate a single scenario
+            self._simulate_scenario_execution("homepage_loads", "Verify homepage loads correctly", True)
             return True
         elif test.id == "crud-integration-test":
             # This test fails initially but passes after fixes
-            return fixed
+            if fixed:
+                self._simulate_scenario_execution("user_creation", "Test user creation workflow", True)
+                self._simulate_scenario_execution("user_update", "Test user update functionality", True)
+                return True
+            else:
+                self._simulate_scenario_execution("user_creation", "Test user creation workflow", False)
+                return False
         else:
             # Default to passing
+            self._simulate_scenario_execution("basic_functionality", "Test basic application functionality", True)
             return True
+
+    def _simulate_scenario_execution(self, scenario_name: str, scenario_description: str, success: bool):
+        """
+        Simulate scenario execution for demo purposes.
+        
+        Args:
+            scenario_name: Name of the scenario
+            scenario_description: Description of the scenario
+            success: Whether the scenario passes
+        """
+        # Emit scenario_started event
+        self.event_logger.emit_event("scenario_started",
+            project_id=self.project_id,
+            scenario_name=scenario_name,
+            scenario_description=scenario_description
+        )
+        
+        # Simulate some execution time
+        import time
+        time.sleep(0.1)
+        
+        if success:
+            # Emit scenario_completed event
+            self.event_logger.emit_event("scenario_completed",
+                project_id=self.project_id,
+                scenario_name=scenario_name,
+                passed=True,
+                duration=0.1
+            )
+        else:
+            # Emit scenario_failed event
+            self.event_logger.emit_event("scenario_failed",
+                project_id=self.project_id,
+                scenario_name=scenario_name,
+                error_message="Scenario execution failed"
+            )
 
     def _simulate_task_completion(self, task: Task):
         """

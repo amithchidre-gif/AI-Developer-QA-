@@ -172,10 +172,16 @@ class ScenarioExecutor:
                     success = self.execute_action(action, page)
                     if success:
                         result.steps_executed += 1
-                        self.logger.debug(f"✓ Action completed: {action.description}")
+                        try:
+                            self.logger.debug(f"OK Action completed: {action.description}")
+                        except UnicodeEncodeError:
+                            self.logger.debug(f"OK Action completed: {action.description.encode('ascii', 'ignore').decode('ascii')}")
                     else:
                         result.steps_failed += 1
-                        self.logger.warning(f"✗ Action failed: {action.description}")
+                        try:
+                            self.logger.warning(f"X Action failed: {action.description}")
+                        except UnicodeEncodeError:
+                            self.logger.warning(f"X Action failed: {action.description.encode('ascii', 'ignore').decode('ascii')}")
                         
                         # Take failure screenshot
                         try:
@@ -183,15 +189,24 @@ class ScenarioExecutor:
                                 page, test_id, scenario_id, "failure"
                             )
                             result.screenshots.append(screenshot_path)
-                            self.logger.debug(f"Screenshot taken on failure: {screenshot_path}")
+                            try:
+                                self.logger.debug(f"Screenshot taken on failure: {screenshot_path}")
+                            except UnicodeEncodeError:
+                                self.logger.debug(f"Screenshot taken on failure: {str(screenshot_path).encode('ascii', 'ignore').decode('ascii')}")
                         except Exception as screenshot_error:
-                            self.logger.warning(f"Failed to take failure screenshot: {screenshot_error}")
+                            try:
+                                self.logger.warning(f"Failed to take failure screenshot: {screenshot_error}")
+                            except UnicodeEncodeError:
+                                self.logger.warning(f"Failed to take failure screenshot: {str(screenshot_error).encode('ascii', 'ignore').decode('ascii')}")
                         
                         # Continue with other actions for now
 
                 except Exception as e:
                     result.steps_failed += 1
-                    self.logger.error(f"Action execution failed: {action.description} - {e}")
+                    try:
+                        self.logger.error(f"Action execution failed: {action.description} - {e}")
+                    except UnicodeEncodeError:
+                        self.logger.error(f"Action execution failed: {action.description.encode('ascii', 'ignore').decode('ascii')} - {str(e).encode('ascii', 'ignore').decode('ascii')}")
 
                     # Take failure screenshot
                     try:
@@ -199,9 +214,15 @@ class ScenarioExecutor:
                             page, test_id, scenario_id, "failure"
                         )
                         result.screenshots.append(screenshot_path)
-                        self.logger.debug(f"Screenshot taken on exception: {screenshot_path}")
+                        try:
+                            self.logger.debug(f"Screenshot taken on exception: {screenshot_path}")
+                        except UnicodeEncodeError:
+                            self.logger.debug(f"Screenshot taken on exception: {str(screenshot_path).encode('ascii', 'ignore').decode('ascii')}")
                     except Exception as screenshot_error:
-                        self.logger.warning(f"Failed to take exception screenshot: {screenshot_error}")
+                        try:
+                            self.logger.warning(f"Failed to take exception screenshot: {screenshot_error}")
+                        except UnicodeEncodeError:
+                            self.logger.warning(f"Failed to take exception screenshot: {str(screenshot_error).encode('ascii', 'ignore').decode('ascii')}")
 
             # Determine scenario status
             if result.steps_failed == 0 and result.steps_executed > 0:
@@ -251,7 +272,10 @@ class ScenarioExecutor:
                 action = action_registry.parse_description(sentence)
                 actions.append(action)
             except ValueError as e:
-                self.logger.warning(f"Could not parse action: {sentence} - {e}")
+                try:
+                    self.logger.warning(f"Could not parse action: {sentence} - {e}")
+                except UnicodeEncodeError:
+                    self.logger.warning(f"Could not parse action: {sentence.encode('ascii', 'ignore').decode('ascii')} - {str(e).encode('ascii', 'ignore').decode('ascii')}")
                 # Create a generic action for unparseable descriptions
                 actions.append(Action(
                     action_type="unknown",
@@ -307,11 +331,17 @@ class ScenarioExecutor:
                 return self._execute_screenshot(action, page)
 
             else:
-                self.logger.warning(f"Unknown action type: {action_type}")
+                try:
+                    self.logger.warning(f"Unknown action type: {action_type}")
+                except UnicodeEncodeError:
+                    self.logger.warning(f"Unknown action type: {str(action_type).encode('ascii', 'ignore').decode('ascii')}")
                 return False
 
         except Exception as e:
-            self.logger.error(f"Action execution failed: {action.description} - {e}")
+            try:
+                self.logger.error(f"Action execution failed: {action.description} - {e}")
+            except UnicodeEncodeError:
+                self.logger.error(f"Action execution failed: {action.description.encode('ascii', 'ignore').decode('ascii')} - {str(e).encode('ascii', 'ignore').decode('ascii')}")
             return False
 
     def _execute_navigate(self, action: Action, page: "Page") -> bool:

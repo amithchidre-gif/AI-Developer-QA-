@@ -493,17 +493,17 @@ class TestReportGeneration:
 
         # Mock test results
         results = [
-            {
-                "test_id": "test-1",
-                "test_name": "Test 1",
-                "status": "PASSED",
-                "duration": 1.5,
-                "scenarios": [],
-                "screenshots": [],
-                "video": None,
-                "error_message": None,
-                "timestamp": "2024-01-01T12:00:00"
-            }
+            TestResult(
+                test_id="test-1",
+                test_name="Test 1",
+                status=TestStatus.PASSED,
+                duration=1.5,
+                scenarios=[],
+                screenshots=[],
+                video_path=None,
+                error_message=None,
+                timestamp="2024-01-01T12:00:00"
+            )
         ]
 
         report_path = runner.generate_report(results, str(temp_dir / "custom_report"))
@@ -515,10 +515,9 @@ class TestReportGeneration:
         with open(json_file) as f:
             data = json.load(f)
 
-        assert "test_run_id" in data
-        assert "summary" in data
+        assert "suite" in data
         assert "tests" in data
-        assert data["summary"]["total_tests"] == 1
+        assert data["suite"]["summary"]["total_tests"] == 1
 
     def test_generate_report_html(self, temp_dir):
         """Test HTML report generation."""
@@ -533,17 +532,17 @@ class TestReportGeneration:
         runner = TestRunner(config)
 
         results = [
-            {
-                "test_id": "test-1",
-                "test_name": "Test 1",
-                "status": "PASSED",
-                "duration": 1.5,
-                "scenarios": [],
-                "screenshots": [],
-                "video": None,
-                "error_message": None,
-                "timestamp": "2024-01-01T12:00:00"
-            }
+            TestResult(
+                test_id="test-1",
+                test_name="Test 1",
+                status=TestStatus.PASSED,
+                duration=1.5,
+                scenarios=[],
+                screenshots=[],
+                video_path=None,
+                error_message=None,
+                timestamp="2024-01-01T12:00:00"
+            )
         ]
 
         report_path = runner.generate_report(results)
@@ -569,17 +568,17 @@ class TestReportGeneration:
         runner = TestRunner(config)
 
         results = [
-            {
-                "test_id": "test-1",
-                "test_name": "Test 1",
-                "status": "PASSED",
-                "duration": 1.5,
-                "scenarios": [],
-                "screenshots": [],
-                "video": None,
-                "error_message": None,
-                "timestamp": "2024-01-01T12:00:00"
-            }
+            TestResult(
+                test_id="test-1",
+                test_name="Test 1",
+                status=TestStatus.PASSED,
+                duration=1.5,
+                scenarios=[],
+                screenshots=[],
+                video_path=None,
+                error_message=None,
+                timestamp="2024-01-01T12:00:00"
+            )
         ]
 
         report_path = runner.generate_report(results)
@@ -589,7 +588,7 @@ class TestReportGeneration:
 
         # Check Markdown content
         content = md_file.read_text()
-        assert "# Test Report Summary" in content
+        assert "# Playwright Test Report" in content
         assert "Test 1" in content
 
 

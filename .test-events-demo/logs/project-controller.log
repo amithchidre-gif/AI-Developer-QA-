@@ -46,3 +46,38 @@
 2025-12-19 11:18:11 - project-controller - ERROR - _execute_all_phases:598 - Phase phase1 execution failed
 2025-12-19 11:18:11 - project-controller - ERROR - execute_project:218 - Project execution failed
 2025-12-19 11:18:11 - project-controller - INFO - execute_project:230 - Stopping project execution
+2025-12-19 13:17:23 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 13:17:23 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 13:17:23 - project-controller - INFO - _load_project_plan:368 - Loading project plan from C:\Users\AMITHC~1\AppData\Local\Temp\tmp0uwj_vhi.yaml
+2025-12-19 13:17:23 - project-controller - INFO - _load_project_plan:380 - Loaded project plan: test-events
+2025-12-19 13:17:23 - project-controller - INFO - _initialize_state_manager:395 - Loaded existing project state
+2025-12-19 13:17:23 - project-controller - INFO - _validate_plan:490 - Project plan validation passed
+2025-12-19 13:17:23 - project-controller - INFO - _setup_agent_directories:461 - Agent directories setup complete
+2025-12-19 13:17:23 - project-controller - INFO - _initialize_dev_server:441 - Dev server configured: npm run dev on port 3000
+2025-12-19 13:17:23 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 13:17:46 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 13:17:46 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 13:17:46 - project-controller - INFO - _load_project_plan:368 - Loading project plan from C:\Users\AMITHC~1\AppData\Local\Temp\tmptjk1ajqi.yaml
+2025-12-19 13:17:46 - project-controller - INFO - _load_project_plan:380 - Loaded project plan: test-events
+2025-12-19 13:17:46 - project-controller - INFO - _initialize_state_manager:395 - Loaded existing project state
+2025-12-19 13:17:46 - project-controller - INFO - _validate_plan:490 - Project plan validation passed
+2025-12-19 13:17:46 - project-controller - INFO - _setup_agent_directories:461 - Agent directories setup complete
+2025-12-19 13:17:46 - project-controller - INFO - _initialize_dev_server:441 - Dev server configured: npm run dev on port 3000
+2025-12-19 13:17:46 - project-controller - INFO - initialize:143 - Project controller initialized successfully
+2025-12-19 13:18:14 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 13:18:14 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 13:18:14 - project-controller - INFO - _load_project_plan:368 - Loading project plan from C:\Users\AMITHC~1\AppData\Local\Temp\tmpi7pk4r5n.yaml
+2025-12-19 13:18:14 - project-controller - INFO - _load_project_plan:380 - Loaded project plan: test-events
+2025-12-19 13:18:47 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 13:18:47 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 13:18:47 - project-controller - INFO - _load_project_plan:368 - Loading project plan from C:\Users\AMITHC~1\AppData\Local\Temp\tmpjcka42zi.yaml
+2025-12-19 13:18:47 - project-controller - INFO - _load_project_plan:380 - Loaded project plan: test-events
+2025-12-19 13:18:54 - project-controller - INFO - __init__:104 - ProjectController initialized
+2025-12-19 13:18:54 - project-controller - INFO - initialize:114 - Initializing project controller...
+2025-12-19 13:18:54 - project-controller - INFO - _load_project_plan:368 - Loading project plan from C:\Users\AMITHC~1\AppData\Local\Temp\tmpgib9wrp0.yaml
+2025-12-19 13:18:54 - project-controller - INFO - _load_project_plan:380 - Loaded project plan: test-events
+2025-12-19 13:18:54 - project-controller - INFO - _initialize_state_manager:395 - Loaded existing project state
+2025-12-19 13:18:54 - project-controller - INFO - _validate_plan:490 - Project plan validation passed
+2025-12-19 13:18:54 - project-controller - INFO - _setup_agent_directories:461 - Agent directories setup complete
+2025-12-19 13:18:54 - project-controller - INFO - _initialize_dev_server:441 - Dev server configured: npm run dev on port 3000
+2025-12-19 13:18:54 - project-controller - INFO - initialize:143 - Project controller initialized successfully

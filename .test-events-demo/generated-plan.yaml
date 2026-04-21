@@ -1,0 +1,189 @@
+config:
+  default_agent: copilot
+  extension: tsx
+  framework: '{{framework}}'
+  model_assignment:
+    high: sonnet-4.5
+    low: grok-fast
+    medium: grok-fast
+  notifications: {}
+  port: '3000'
+  retry:
+    auto_fix_enabled: true
+    auto_fix_types:
+    - syntax
+    - imports
+    - types
+    max_attempts: 3
+  testing:
+    playwright_config:
+      browser: chromium
+      headless: true
+default_agents:
+  complex: roo
+  simple: copilot
+display_description: Build a complete web application using modern frameworks like
+  React, Next.js, or Vue.js
+environment:
+  build:
+    command: npm run build
+    required_for_test: true
+  dev_server:
+    command: npm run dev
+    port: '3000'
+    ready_signal: ready
+metadata:
+  created_at: '2024-01-01T00:00:00Z'
+  created_by: AI Project Controller
+  description: A web-app project
+  last_modified: '2024-01-01T00:00:00Z'
+  preset_version: '1.0'
+  schema_version: '1.0'
+optional_inputs:
+- repository
+- framework
+- extension
+phases:
+- completion_criteria: all_tasks_done
+  depends_on: []
+  description: Initialize the web application project
+  id: setup
+  name: Project Setup
+  tasks:
+  - acceptance_criteria:
+    - Project initialized
+    - Dependencies installed
+    assigned_agent: copilot
+    assigned_model: grok-fast
+    commands:
+    - npx create-next-app@latest test-events --typescript --tailwind --eslint --app
+      --src-dir --import-alias '@/*' --yes
+    depends_on: []
+    description: Create new {{framework}} project with basic structure
+    estimated_complexity: low
+    files_to_create:
+    - package.json
+    - src/App.tsx
+    - public/index.html
+    id: init_project
+    name: Initialize {{framework}} project
+  tests: []
+- completion_criteria: all_tasks_done
+  depends_on:
+  - setup
+  description: Implement main application features
+  id: core_features
+  name: Core Features
+  tasks:
+  - acceptance_criteria:
+    - Homepage created
+    - Navigation working
+    - Responsive design
+    assigned_agent: roo
+    assigned_model: grok-fast
+    depends_on: []
+    description: Build homepage, about, and contact pages
+    estimated_complexity: medium
+    files_to_create:
+    - src/pages/Home.tsx
+    - src/pages/About.tsx
+    - src/components/Navigation.tsx
+    id: create_pages
+    name: Create main pages
+  - acceptance_criteria:
+    - User login implemented
+    - Data fetching working
+    - State management configured
+    assigned_agent: roo
+    assigned_model: grok-fast
+    depends_on:
+    - create_pages
+    description: Implement user authentication and data management
+    estimated_complexity: high
+    files_to_create:
+    - src/components/Login.tsx
+    - src/services/api.tsx
+    - src/store/auth.tsx
+    id: add_features
+    name: Add core features
+  tests: []
+- completion_criteria: all_tasks_done
+  depends_on:
+  - core_features
+  description: Add and run tests
+  id: testing
+  name: Testing
+  tasks:
+  - acceptance_criteria:
+    - Unit tests written
+    - Test coverage >80%
+    assigned_agent: copilot
+    assigned_model: grok-fast
+    depends_on: []
+    description: Create unit tests for components and utilities
+    estimated_complexity: medium
+    files_to_create:
+    - src/__tests__/App.test.tsx
+    - src/__tests__/Navigation.test.tsx
+    id: unit_tests
+    name: Write unit tests
+  - acceptance_criteria:
+    - Integration tests passing
+    - E2E tests configured
+    assigned_agent: copilot
+    assigned_model: grok-fast
+    depends_on:
+    - unit_tests
+    description: Test complete user flows
+    estimated_complexity: medium
+    files_to_create:
+    - cypress/integration/app.spec.js
+    id: integration_tests
+    name: Run integration tests
+  tests: []
+- completion_criteria: all_tasks_done
+  depends_on:
+  - testing
+  description: Final touches and deployment preparation
+  id: polish
+  name: Polish & Deploy
+  tasks:
+  - acceptance_criteria:
+    - Design polished
+    - Accessibility compliant
+    - Performance optimized
+    assigned_agent: copilot
+    assigned_model: grok-fast
+    depends_on: []
+    description: Improve design and user experience
+    estimated_complexity: medium
+    files_to_create:
+    - src/styles/main.css
+    - src/styles/responsive.css
+    id: styling
+    name: Polish styling and UX
+  - acceptance_criteria:
+    - Build optimized
+    - Deployment ready
+    assigned_agent: copilot
+    assigned_model: grok-fast
+    depends_on:
+    - styling
+    description: Configure build and deployment settings
+    estimated_complexity: low
+    files_to_create:
+    - Dockerfile
+    - docker-compose.yml
+    - .github/workflows/deploy.yml
+    id: deploy_prep
+    name: Prepare for deployment
+  tests: []
+project:
+  description: A web-app project
+  name: test-events
+  repository: https://github.com/user/test-events
+  version: 1.0.0
+required_inputs:
+- project_name
+- description
+- port

@@ -14,12 +14,11 @@ from ..utils import (
 
 @click.command()
 @click.option('--state', '-s', default='.project-state', help='State directory path')
-@click.option('--json', 'json_output', is_flag=True, help='Output in JSON format')
 @click.option('--watch', '-w', is_flag=True, help='Watch mode - continuously update status')
 @click.option('--interval', '-i', default=2, type=int, help='Watch interval in seconds')
 @click.pass_context
 @handle_cli_error
-def status(ctx, state, json_output, watch, interval):
+def status(ctx, state, watch, interval):
     """
     Show current project status.
 
@@ -27,6 +26,11 @@ def status(ctx, state, json_output, watch, interval):
     """
     logger = ctx.obj['logger']
     quiet = ctx.obj['quiet']
+    workspace = ctx.obj['workspace']
+    json_output = ctx.obj['json']
+
+    # Resolve state path relative to workspace
+    state = str(workspace / state)
 
     # Validate state path
     if not validate_state_path(state):
@@ -35,9 +39,13 @@ def status(ctx, state, json_output, watch, interval):
     # Check if state file exists
     state_file = Path(state) / "project.json"
     if not state_file.exists():
-        print_error(f"No project state found at: {state_file}")
-        print_info("Use 'start' command to begin project execution")
-        return 1
+        if json_output:
+            click.echo(json.dumps({"error": f"No project state found at: {state_file}"}, indent=2))
+            return 1
+        else:
+            print_error(f"No project state found at: {state_file}")
+            print_info("Use 'start' command to begin project execution")
+            return 1
 
     if not json_output:
         logger.info(f"Loading project status from: {state_file}")
@@ -48,6 +56,10 @@ def status(ctx, state, json_output, watch, interval):
             state_data = json.load(f)
 
         if watch:
+            # Watch mode - not supported with JSON output
+            if json_output:
+                click.echo(json.dumps({"error": "Watch mode not supported with JSON output"}, indent=2), err=True)
+                return 1
             # Watch mode
             import time
             print_info("Watching project status (Ctrl+C to stop)...")
@@ -67,9 +79,13 @@ def status(ctx, state, json_output, watch, interval):
         return 0
 
     except Exception as e:
-        print_error(f"Failed to load project status: {e}")
-        logger.error(f"Status loading failed: {e}")
-        return 1
+        if json_output:
+            click.echo(json.dumps({"error": f"Failed to load project status: {str(e)}"}, indent=2))
+            return 1
+        else:
+            print_error(f"Failed to load project status: {e}")
+            logger.error(f"Status loading failed: {e}")
+            return 1
 
 
 def _display_status(state_data, json_output, quiet):

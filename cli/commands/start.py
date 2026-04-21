@@ -15,7 +15,7 @@ from ..utils import (
 
 @click.command()
 @click.option('--plan', '-p', help='Path to project plan YAML file')
-@click.option('--preset', help='Use a built-in preset (web-app, api, test-only, regression)')
+@click.option('--preset', type=click.Choice(['web-app', 'api', 'test-only', 'regression']), help='Use a built-in preset')
 @click.option('--project-name', help='Project name (required when using --preset)')
 @click.option('--description', help='Project description')
 @click.option('--port', default='3000', help='Port for dev server (default: 3000)')
@@ -48,6 +48,7 @@ def start(ctx, plan, preset, project_name, description, port, state, watch, asyn
     """
     logger = ctx.obj['logger']
     quiet = ctx.obj['quiet']
+    workspace = ctx.obj['workspace']
 
     # When events are enabled, redirect all output to stderr to avoid mixing with JSON
     if events:
@@ -63,6 +64,11 @@ def start(ctx, plan, preset, project_name, description, port, state, watch, asyn
 
     # Use stderr for all print functions when events are enabled
     use_stderr = events
+
+    # Resolve paths relative to workspace
+    if plan:
+        plan = str(workspace / plan)
+    state = str(workspace / state)
 
     # Validate mutually exclusive options
     if plan and preset:
@@ -109,13 +115,12 @@ def start(ctx, plan, preset, project_name, description, port, state, watch, asyn
         
         # Save generated plan for reference
         import os
-        import yaml
-        os.makedirs(state, exist_ok=True)
-        generated_plan_path = os.path.join(state, 'generated-plan.yaml')
-        with open(generated_plan_path, 'w') as f:
-            yaml.dump(generated_plan, f, default_flow_style=False)
+        state_path = Path(state)
+        state_path.mkdir(parents=True, exist_ok=True)
+        generated_plan_path = state_path / 'generated-plan.yaml'
+        generated_plan.to_yaml(str(generated_plan_path))
         
-        plan_data = generated_plan
+        plan_data = generated_plan.dict()
         logger.info(f"Generated plan from preset '{preset}' saved to {generated_plan_path}")
     
     else:

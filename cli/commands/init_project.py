@@ -28,6 +28,7 @@ def init_project(ctx, name, description, output, template, interactive):
     """
     logger = ctx.obj['logger']
     quiet = ctx.obj['quiet']
+    workspace = ctx.obj['workspace']
 
     # Interactive mode for missing arguments
     if interactive:
@@ -41,8 +42,10 @@ def init_project(ctx, name, description, output, template, interactive):
         print_error("Project name is required. Use --name or --interactive")
         return 1
 
+    # Resolve output path relative to workspace
+    output_path = workspace / output
+
     # Create output directory
-    output_path = Path(output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Check if file already exists

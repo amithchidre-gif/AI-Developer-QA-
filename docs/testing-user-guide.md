@@ -4,52 +4,59 @@
 
 1. [Introduction](#introduction)
 2. [Testing Overview](#testing-overview)
-3. [Standalone Test Agent](#standalone-test-agent)
+3. [VS Code Testing Integration](#vs-code-testing-integration)
+4. [Standalone Test Agent](#standalone-test-agent)
    - [Installation & Setup](#installation--setup)
    - [Basic Usage](#basic-usage)
    - [Testing Modes](#testing-modes)
-4. [Test Scenarios](#test-scenarios)
+5. [Test Scenarios](#test-scenarios)
    - [Scenario Structure](#scenario-structure)
    - [Supported Actions](#supported-actions)
    - [Inline Scenarios](#inline-scenarios)
    - [YAML Scenario Files](#yaml-scenario-files)
-5. [Report Generation](#report-generation)
+6. [Report Generation](#report-generation)
    - [JSON Reports](#json-reports)
    - [HTML Reports](#html-reports)
    - [Markdown Reports](#markdown-reports)
    - [Custom Output Directories](#custom-output-directories)
-6. [CLI Testing Commands](#cli-testing-commands)
+7. [CLI Testing Commands](#cli-testing-commands)
+   - [Testing with Presets](#testing-with-presets)
    - [test-only Command](#test-only-command)
    - [Integration with Project Execution](#integration-with-project-execution)
-7. [Advanced Testing Features](#advanced-testing-features)
+8. [Advanced Testing Features](#advanced-testing-features)
    - [Browser Configuration](#browser-configuration)
    - [Custom Test Runners](#custom-test-runners)
    - [Parallel Test Execution](#parallel-test-execution)
    - [Test Result Analysis](#test-result-analysis)
-8. [Testing Best Practices](#testing-best-practices)
+9. [Testing Best Practices](#testing-best-practices)
+   - [Choosing the Right Testing Approach](#choosing-the-right-testing-approach)
    - [Writing Effective Scenarios](#writing-effective-scenarios)
    - [Test Organization](#test-organization)
    - [Performance Testing](#performance-testing)
    - [Cross-Browser Testing](#cross-browser-testing)
-9. [Troubleshooting](#troubleshooting)
-   - [Common Issues](#common-issues)
-   - [Debugging Tests](#debugging-tests)
-   - [Browser Issues](#browser-issues)
-10. [Examples & Templates](#examples--templates)
+10. [Troubleshooting](#troubleshooting)
+    - [Common Issues](#common-issues)
+    - [Debugging Tests](#debugging-tests)
+    - [Browser Issues](#browser-issues)
+11. [Examples & Templates](#examples--templates)
+   - [Testing with Presets](#testing-with-presets)
+   - [Complete Test Suite Template](#complete-test-suite-template)
 
 ## Introduction
 
-The AI Project Controller provides comprehensive testing capabilities through its Standalone Test Agent. This powerful testing framework allows you to validate completed applications using natural language test scenarios, automated browser interactions, and detailed reporting.
+The AI Project Controller provides comprehensive testing capabilities through its Standalone Test Agent and VS Code integration. This powerful testing framework allows you to validate completed applications using natural language test scenarios, automated browser interactions, and detailed reporting.
 
 ### Key Testing Features
 
-- **🤖 Standalone Test Agent**: Independent testing without full project orchestration
+- **🧪 Standalone Test Agent**: Independent testing without full project orchestration
+- **💻 VS Code Integration**: Seamless testing from your development environment
 - **🌐 Browser Automation**: Playwright-powered cross-browser testing
 - **📝 Natural Language Scenarios**: Write tests in plain English
 - **📊 Multi-Format Reports**: JSON, HTML, and Markdown test reports
 - **🔧 Flexible Execution**: URL testing, file-based scenarios, project testing
 - **📈 Performance Metrics**: Detailed timing and performance analysis
 - **🎯 Scenario Management**: Reusable test scenarios and templates
+- **⚡ Quick Test Execution**: One-click testing with preset configurations
 
 ## Testing Overview
 
@@ -75,13 +82,64 @@ The AI Project Controller provides comprehensive testing capabilities through it
 3. **Generate Reports**: Get detailed reports in multiple formats
 4. **Analyze Results**: Review test outcomes and performance metrics
 
+## VS Code Testing Integration
+
+The AI Project Controller VS Code extension provides seamless testing integration with intuitive UI and real-time progress tracking.
+
+### Testing Commands
+
+| Command | Description | Use Case |
+|---------|-------------|----------|
+| `AI Project Controller: Run Tests` | Execute tests on completed project | Full project testing |
+| `AI Project Controller: Quick Start` (with test preset) | Start regression or test-only projects | Dedicated testing projects |
+
+### Testing Features
+
+- **🎯 One-Click Testing**: Run comprehensive tests with single command
+- **📊 Real-Time Results**: Live test progress and scenario updates
+- **🔔 Smart Notifications**: Success/failure notifications with report access
+- **📈 Performance Tracking**: Detailed timing and performance metrics
+- **🔄 Auto-Retry Logic**: Intelligent failure recovery for flaky tests
+
+### Testing Presets
+
+Use these presets for comprehensive testing:
+
+```bash
+# Regression testing on existing projects
+python -m cli.main start --preset regression --project-name "regression-test"
+
+# Comprehensive testing suite
+python -m cli.main start --preset test-only --project-name "full-test-suite"
+
+# Basic validation tests
+python -m cli.main start --preset simple-test --project-name "quick-validation"
+```
+
+### VS Code Testing Workflow
+
+1. **Complete Your Project**: Finish development using any preset
+2. **Run Tests**: Use "AI Project Controller: Run Tests" command
+3. **Monitor Progress**: Watch real-time test execution in output channel
+4. **View Reports**: Access detailed reports with performance metrics
+5. **Analyze Results**: Review test outcomes and identify issues
+
+### Test Result Notifications
+
+The extension provides contextual notifications:
+
+- **✅ Test Success**: "All X tests passed! View detailed report →"
+- **❌ Test Failures**: "Tests completed: X passed, Y failed"
+- **⏳ Long-Running Tests**: "Building test scenarios... this may take a few minutes"
+- **🔄 Retry Logic**: "Test failed on attempt 1/2. Retrying automatically..."
+
 ## Standalone Test Agent
 
 ### Installation & Setup
 
 #### Prerequisites
 
-- Python 3.9+
+- Python 3.8 or higher
 - Playwright browsers installed
 - Target application running (for testing)
 
@@ -585,9 +643,24 @@ test-reports/
 
 ## CLI Testing Commands
 
+### Testing with Presets
+
+The recommended way to run comprehensive tests is using the preset system:
+
+```bash
+# Comprehensive testing suite
+python -m cli.main start --preset test-only --project-name "full-test-suite"
+
+# Regression testing on existing projects
+python -m cli.main start --preset regression --project-name "regression-test"
+
+# Basic validation tests
+python -m cli.main start --preset simple-test --project-name "quick-validation"
+```
+
 ### test-only Command
 
-Run tests on completed projects through the main CLI.
+Run standalone tests on completed projects or URLs.
 
 ```bash
 python -m cli.main test-only [OPTIONS]
@@ -606,6 +679,9 @@ python -m cli.main test-only -u https://my-app.com --output all
 python -m cli.main test-only -u https://my-app.com \
   -s tests/scenarios.yaml \
   --output-dir ./test-results
+
+# JSON output for automation
+python -m cli.main test-only -u https://my-app.com --json
 ```
 
 #### Options
@@ -614,6 +690,7 @@ python -m cli.main test-only -u https://my-app.com \
 - `-s, --scenarios FILE`: Path to test scenarios YAML file
 - `--output {json,html,markdown,all}`: Output format
 - `--output-dir DIR`: Output directory for reports
+- `--json`: Output results in JSON format
 
 ### Integration with Project Execution
 
@@ -643,7 +720,11 @@ phases:
 #### Post-Execution Testing
 
 ```bash
-# After project completion, run tests
+# After project completion, run comprehensive tests
+python -m cli.main start --preset test-only --project-name "post-completion-tests"
+
+# Run regression tests on existing application
+python -m cli.main start --preset regression --project-name "regression-$(date +%Y%m%d)"
 python -m cli.main test-only -u https://deployed-app.com \
   -s tests/production-scenarios.yaml \
   --output all
@@ -794,6 +875,36 @@ def analyze_test_results(report_path):
 ```
 
 ## Testing Best Practices
+
+### Choosing the Right Testing Approach
+
+#### Use Presets for Comprehensive Testing
+
+```bash
+# For new applications - use test-only preset
+python -m cli.main start --preset test-only --project-name "my-app-tests"
+
+# For existing applications - use regression preset
+python -m cli.main start --preset regression --project-name "regression-$(date +%Y%m%d)"
+
+# For quick validation - use simple-test preset
+python -m cli.main start --preset simple-test --project-name "smoke-test"
+```
+
+#### VS Code Integration Benefits
+
+- **One-Click Testing**: Use "AI Project Controller: Run Tests" for immediate testing
+- **Real-Time Monitoring**: Watch test progress with live updates
+- **Smart Notifications**: Get contextual feedback on test results
+- **Report Integration**: Direct access to detailed test reports
+
+#### When to Use Standalone Test Agent
+
+Use `test-only` command for:
+- Testing live applications or staging environments
+- Custom test scenarios not covered by presets
+- Integration with CI/CD pipelines
+- JSON output for automated processing
 
 ### Writing Effective Scenarios
 
@@ -1203,6 +1314,59 @@ steps:
 ```
 
 ## Examples & Templates
+
+### Testing with Presets
+
+#### Web Application Testing Preset
+
+```bash
+# Create comprehensive tests for a web application
+python -m cli.main start --preset test-only --project-name "web-app-tests"
+
+# This creates a project that includes:
+# - Functional testing scenarios
+# - UI/UX validation tests
+# - Performance benchmarks
+# - Cross-browser compatibility checks
+```
+
+#### Regression Testing Preset
+
+```bash
+# Run regression tests on existing application
+python -m cli.main start --preset regression --project-name "regression-20241219"
+
+# Includes:
+# - Existing functionality validation
+# - Performance regression detection
+# - UI consistency checks
+# - Integration test scenarios
+```
+
+#### API Testing Preset
+
+```bash
+# Test REST API endpoints
+python -m cli.main start --preset api --project-name "api-tests"
+
+# Includes:
+# - Endpoint availability tests
+# - Request/response validation
+# - Authentication testing
+# - Error handling verification
+```
+
+#### VS Code Testing Workflow
+
+```bash
+# 1. Complete your development project
+python -m cli.main start --preset web-app --project-name "my-app"
+
+# 2. Run comprehensive tests via VS Code
+# Use "AI Project Controller: Run Tests" command
+# Or run preset-based testing:
+python -m cli.main start --preset test-only --project-name "my-app-validation"
+```
 
 ### Complete Test Suite Template
 

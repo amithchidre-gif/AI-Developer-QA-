@@ -26,6 +26,7 @@ try:
         create_error_details, calculate_duration, format_duration
     )
     from .scenarios import ScenarioExecutor
+    from ..controller.logger import EventLogger
 except ImportError:
     # Fall back to absolute import (for direct execution)
     from results import (
@@ -34,6 +35,10 @@ except ImportError:
         create_error_details, calculate_duration, format_duration
     )
     from scenarios import ScenarioExecutor
+    try:
+        from controller.logger import EventLogger
+    except ImportError:
+        EventLogger = None  # Fallback if not available
 
 
 class TestRunner:
@@ -43,14 +48,18 @@ class TestRunner:
     Handles browser management, test execution, error handling, and reporting.
     """
 
-    def __init__(self, config: Dict[str, Any]):
+    def __init__(self, config: Dict[str, Any], event_logger=None, project_id: Optional[str] = None):
         """
         Initialize the test runner.
 
         Args:
             config: Configuration dictionary from playwright.config.py
+            event_logger: Optional event logger for emitting JSON events
+            project_id: Optional project ID for event correlation
         """
         self.config = config
+        self.event_logger = event_logger
+        self.project_id = project_id
         
         self.logger = logging.getLogger("test-runner")
 
@@ -268,7 +277,21 @@ class TestRunner:
         Returns:
             ScenarioResult: Scenario execution result
         """
+        # Extract scenario info
+        scenario_name = scenario_data.get("scenario_name", "Unnamed Scenario")
+        scenario_description = scenario_data.get("description", scenario_name)
+        
+        # Emit scenario_started event
+        if self.event_logger and self.project_id:
+            self.event_logger.emit_event("scenario_started",
+                project_id=self.project_id,
+                scenario_name=scenario_name,
+                scenario_description=scenario_description
+            )
+        
+        scenario_start_time = time.time()
         page = None
+        
         try:
             # Create new page for this scenario
             page = context.new_page()
@@ -281,10 +304,38 @@ class TestRunner:
             result = self.scenario_executor.execute_scenario(
                 scenario_data, page, context, test_definition.test_id
             )
+            
+            scenario_duration = time.time() - scenario_start_time
+            
+            # Emit scenario completion event
+            if self.event_logger and self.project_id:
+                if result.status == TestStatus.PASSED:
+                    self.event_logger.emit_event("scenario_completed",
+                        project_id=self.project_id,
+                        scenario_name=scenario_name,
+                        passed=True,
+                        duration=round(scenario_duration, 2)
+                    )
+                else:
+                    self.event_logger.emit_event("scenario_failed",
+                        project_id=self.project_id,
+                        scenario_name=scenario_name,
+                        error_message=result.error_message or "Scenario failed"
+                    )
 
             return result
 
         except Exception as e:
+            scenario_duration = time.time() - scenario_start_time
+            
+            # Emit scenario_failed event
+            if self.event_logger and self.project_id:
+                self.event_logger.emit_event("scenario_failed",
+                    project_id=self.project_id,
+                    scenario_name=scenario_name,
+                    error_message=str(e)
+                )
+            
             # Fallback error handling
             if isinstance(scenario_data, dict):
                 scenario_id = scenario_data.get("scenario_id", f"scenario_{int(time.time())}")
@@ -298,7 +349,7 @@ class TestRunner:
                 scenario_id=scenario_id,
                 scenario_name=scenario_name,
                 status=TestStatus.ERROR,
-                duration=0.0,
+                duration=scenario_duration,
                 steps_executed=0,
                 steps_failed=1,
                 error_message=str(e),

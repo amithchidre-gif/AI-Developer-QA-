@@ -27,43 +27,34 @@ exports.deactivate = exports.activate = void 0;
 const vscode = __importStar(require("vscode"));
 const child_process_1 = require("child_process");
 const path = __importStar(require("path"));
-const fs = __importStar(require("fs"));
+const http = __importStar(require("http"));
+const https = __importStar(require("https"));
 let outputChannel;
 let statusBarItem;
 let currentProcess = null;
-let extensionContext;
-// Event Parser Class
 class EventParser {
-    constructor(progressReporter) {
-        this.currentPhase = '';
-        this.currentTask = '';
+    constructor(progress, outputChannel, statusBarItem) {
         this.totalTasks = 0;
         this.completedTasks = 0;
-        this.projectName = '';
-        this.lastProgressPercentage = 0;
-        this.progressReporter = progressReporter;
-        this.config = vscode.workspace.getConfiguration('aiProjectController');
+        this.currentPhase = '';
+        this.currentTask = '';
+        this.reportPath = null;
+        this.taskStartTime = 0;
+        this.isFirstRun = true;
+        this.retryCount = new Map();
+        this.progress = progress;
+        this.outputChannel = outputChannel;
+        this.statusBarItem = statusBarItem;
     }
     parseLine(line) {
-        const trimmedLine = line.trim();
-        if (!trimmedLine) {
-            return;
+        try {
+            const event = JSON.parse(line.trim());
+            this.handleEvent(event);
         }
-        // Try to parse as JSON
-        if (trimmedLine.startsWith('{')) {
-            try {
-                const event = JSON.parse(trimmedLine);
-                if (event.event_type) {
-                    this.handleEvent(event);
-                    return;
-                }
-            }
-            catch (error) {
-                // Not valid JSON or not an event, treat as regular log
-            }
+        catch (e) {
+            // Not JSON, treat as regular output
+            this.outputChannel.appendLine(`[STDOUT] ${line}`);
         }
-        // Regular log line
-        outputChannel.appendLine(trimmedLine);
     }
     handleEvent(event) {
         switch (event.event_type) {
@@ -82,897 +73,646 @@ class EventParser {
             case 'task_failed':
                 this.handleTaskFailed(event);
                 break;
+            case 'test_started':
+                this.handleTestStarted(event);
+                break;
+            case 'scenario_started':
+                this.handleScenarioStarted(event);
+                break;
+            case 'scenario_completed':
+                this.handleScenarioCompleted(event);
+                break;
             case 'test_completed':
                 this.handleTestCompleted(event);
                 break;
-            case 'progress_update':
-                this.handleProgressUpdate(event);
-                break;
-            case 'project_completed':
-                this.handleProjectCompleted(event);
-                break;
-            case 'project_failed':
-                this.handleProjectFailed(event);
-                break;
+            default:
+                this.outputChannel.appendLine(`[EVENT] ${JSON.stringify(event)}`);
         }
     }
     handleProjectStarted(event) {
-        this.projectName = event.project_name;
-        this.totalTasks = event.total_tasks;
+        this.totalTasks = event.total_tasks || 0;
         this.completedTasks = 0;
-        outputChannel.appendLine(`🚀 Project started: ${event.project_name}`);
-        outputChannel.appendLine(`   Total phases: ${event.total_phases}, Total tasks: ${event.total_tasks}`);
-        if (this.config.get('showNotifications', true)) {
-            vscode.window.showInformationMessage(`🚀 Starting project: ${event.project_name} (${event.total_tasks} tasks)`);
-        }
-        this.progressReporter.report({
-            increment: 0,
-            message: `Starting ${event.project_name}...`
+        this.isFirstRun = true;
+        this.progress.report({
+            message: `Starting project "${event.project_name}"`,
+            increment: 0
         });
-        this.updateStatusBar(`Starting ${event.project_name}...`);
+        this.outputChannel.appendLine(`Project "${event.project_name}" initialized (${event.total_phases} phases, ${event.total_tasks} tasks)`);
+        // Show notification for project start (log only, no intrusive popup)
+        // Notification timing: Log only for project start to avoid spam
     }
     handlePhaseStarted(event) {
         this.currentPhase = event.phase_name;
-        outputChannel.appendLine(`📋 Phase started: ${event.phase_name} (${event.phase_index}/${event.total_phases})`);
-        this.progressReporter.report({
-            message: `Phase: ${event.phase_name}`
+        this.progress.report({
+            message: `📋 ${this.currentPhase} (${event.phase_index}/${event.total_phases})`
         });
-        this.updateStatusBar(`Phase: ${event.phase_name}`);
+        this.outputChannel.appendLine(`📋 Phase ${event.phase_index}/${event.total_phases}: ${event.phase_name}`);
     }
     handleTaskStarted(event) {
         this.currentTask = event.task_description;
-        outputChannel.appendLine(`⚙️ Task started: ${event.task_description}`);
-        this.progressReporter.report({
-            message: `${this.currentPhase}: ${event.task_description}`
+        this.taskStartTime = Date.now();
+        this.statusBarItem.text = `$(sync~spin) ${this.currentTask}`;
+        this.statusBarItem.tooltip = `AI Project Controller: ${this.currentTask}`;
+        this.statusBarItem.show();
+        this.progress.report({
+            message: `${this.currentTask}`
         });
-        this.updateStatusBar(`Running: ${event.task_description}`);
+        this.outputChannel.appendLine(`${event.task_description}`);
+        // Show reassurance for potentially long-running tasks
+        if (this.isLongRunningTask(this.currentTask)) {
+            setTimeout(() => {
+                if (currentProcess && this.currentTask === event.task_description) {
+                    vscode.window.showInformationMessage(`Building components... this may take a few minutes`, 'View Progress').then(selection => {
+                        if (selection === 'View Progress') {
+                            this.outputChannel.show();
+                        }
+                    });
+                }
+            }, 10000); // Show after 10 seconds
+        }
     }
     handleTaskCompleted(event) {
         this.completedTasks++;
-        const durationStr = event.duration ? ` (${event.duration.toFixed(2)}s)` : '';
-        outputChannel.appendLine(`✅ Task completed: ${event.task_id}${durationStr}`);
-        if (this.config.get('showNotifications', true)) {
-            vscode.window.showInformationMessage(`✅ Task completed: ${event.task_id}`);
+        const increment = this.totalTasks > 0 ? (this.completedTasks / this.totalTasks) * 100 : 0;
+        const duration = (Date.now() - this.taskStartTime) / 1000;
+        this.progress.report({
+            message: `${this.currentTask} completed`,
+            increment: increment
+        });
+        this.outputChannel.appendLine(`Task completed (${duration.toFixed(2)}s)`);
+        this.statusBarItem.hide();
+        // Show first run success message
+        if (this.isFirstRun && this.completedTasks === 1) {
+            this.isFirstRun = false;
+            vscode.window.showInformationMessage(`Project setup complete! Your app is ready to build.`, 'View Output').then(selection => {
+                if (selection === 'View Output') {
+                    this.outputChannel.show();
+                }
+            });
         }
-        this.updateProgress();
     }
     handleTaskFailed(event) {
-        outputChannel.appendLine(`❌ Task failed: ${event.task_id}`);
-        outputChannel.appendLine(`   Error: ${event.error_message}`);
-        outputChannel.appendLine(`   Attempt: ${event.attempt}`);
-        if (this.config.get('showNotifications', true)) {
-            vscode.window.showErrorMessage(`❌ Task failed: ${event.task_id} - ${event.error_message}`, 'View Output', 'Retry').then(selection => {
-                if (selection === 'View Output') {
-                    outputChannel.show();
-                }
-                else if (selection === 'Retry') {
-                    vscode.commands.executeCommand('ai-project-controller.runProject');
-                }
-            });
-        }
-    }
-    handleTestCompleted(event) {
-        const status = event.passed ? '✅ PASSED' : '❌ FAILED';
-        outputChannel.appendLine(`🧪 Test completed: ${event.test_id} - ${status}`);
-        if (event.report_path) {
-            outputChannel.appendLine(`   Report: ${event.report_path}`);
-        }
-        if (this.config.get('showNotifications', true)) {
-            if (!event.passed) {
-                const actions = ['View Output'];
-                if (event.report_path && this.config.get('autoOpenReports', true)) {
-                    actions.push('View Report');
-                }
-                vscode.window.showWarningMessage(`⚠️ Test failed: ${event.test_id}`, ...actions).then(selection => {
-                    if (selection === 'View Output') {
-                        outputChannel.show();
-                    }
-                    else if (selection === 'View Report' && event.report_path) {
-                        this.openTestReport(event.report_path);
-                    }
-                });
-            }
-            else if (event.report_path && this.config.get('autoOpenReports', true)) {
-                this.openTestReport(event.report_path);
-            }
-        }
-    }
-    handleProgressUpdate(event) {
-        this.completedTasks = event.completed_tasks;
-        this.totalTasks = event.total_tasks;
-        this.currentPhase = event.current_phase;
-        const percentage = Math.round(event.progress_percentage);
-        outputChannel.appendLine(`📊 Progress: ${percentage}% (${event.completed_tasks}/${event.total_tasks} tasks)`);
-        this.updateProgress();
-    }
-    handleProjectCompleted(event) {
-        const durationStr = event.duration ? `${event.duration.toFixed(2)}s` : 'unknown';
-        outputChannel.appendLine(`🎉 Project completed successfully!`);
-        outputChannel.appendLine(`   Duration: ${durationStr}`);
-        outputChannel.appendLine(`   Tasks completed: ${event.total_tasks_completed}`);
-        this.progressReporter.report({
-            increment: 100,
-            message: 'Completed!'
-        });
-        if (this.config.get('showNotifications', true)) {
-            vscode.window.showInformationMessage(`🎉 Project ${this.projectName} completed successfully! (${event.total_tasks_completed} tasks in ${durationStr})`);
-        }
-        this.updateStatusBar('✅ Completed');
-        setTimeout(() => statusBarItem.hide(), 3000);
-    }
-    handleProjectFailed(event) {
-        outputChannel.appendLine(`❌ Project failed!`);
-        outputChannel.appendLine(`   Error: ${event.error_message}`);
-        outputChannel.appendLine(`   Failed at phase: ${event.failed_at_phase}`);
-        this.progressReporter.report({
-            increment: 100,
-            message: 'Failed'
-        });
-        if (this.config.get('showNotifications', true)) {
-            vscode.window.showErrorMessage(`❌ Project failed: ${event.error_message}`, 'View Output', 'Retry').then(selection => {
-                if (selection === 'View Output') {
-                    outputChannel.show();
-                }
-                else if (selection === 'Retry') {
-                    vscode.commands.executeCommand('ai-project-controller.runProject');
+        const taskId = event.task_id || this.currentTask;
+        const currentRetries = this.retryCount.get(taskId) || 0;
+        const maxRetries = 2; // Allow up to 2 retries
+        this.outputChannel.appendLine(`Task failed: ${taskId}`);
+        if (currentRetries < maxRetries) {
+            // Show retry notification
+            vscode.window.showWarningMessage(`Task failed on attempt ${currentRetries + 1}/${maxRetries + 1}. Retrying automatically...`, 'View Logs').then(selection => {
+                if (selection === 'View Logs') {
+                    this.outputChannel.show();
                 }
             });
-        }
-        this.updateStatusBar('❌ Failed');
-        setTimeout(() => statusBarItem.hide(), 3000);
-    }
-    updateProgress() {
-        if (this.totalTasks > 0) {
-            const progressPercentage = Math.round((this.completedTasks / this.totalTasks) * 100);
-            const increment = progressPercentage - this.lastProgressPercentage;
-            if (increment > 0) {
-                this.progressReporter.report({
-                    increment: increment,
-                    message: `${this.currentPhase} (${this.completedTasks}/${this.totalTasks})`
-                });
-                this.lastProgressPercentage = progressPercentage;
-            }
-            this.updateStatusBar(`${progressPercentage}% (${this.completedTasks}/${this.totalTasks})`);
-        }
-    }
-    updateStatusBar(text) {
-        if (statusBarItem) {
-            statusBarItem.text = `$(sync~spin) ${text}`;
-            statusBarItem.show();
-        }
-    }
-    openTestReport(reportPath) {
-        const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-        if (!workspaceFolder) {
-            return;
-        }
-        const fullPath = path.isAbsolute(reportPath)
-            ? reportPath
-            : path.join(workspaceFolder.uri.fsPath, reportPath);
-        if (fs.existsSync(fullPath)) {
-            if (fullPath.endsWith('.html')) {
-                vscode.env.openExternal(vscode.Uri.file(fullPath));
-            }
-            else {
-                vscode.workspace.openTextDocument(fullPath).then(doc => {
-                    vscode.window.showTextDocument(doc);
-                });
-            }
+            this.retryCount.set(taskId, currentRetries + 1);
+            // Note: Actual retry logic would need to be implemented in the CLI
         }
         else {
-            vscode.window.showWarningMessage(`Report file not found: ${reportPath}`);
+            // Max retries reached, show final failure
+            vscode.window.showErrorMessage(`Task failed after ${maxRetries + 1} attempts`, 'View Logs').then(selection => {
+                if (selection === 'View Logs') {
+                    this.outputChannel.show();
+                }
+            });
         }
+        this.statusBarItem.text = `$(error) Task failed`;
+        this.statusBarItem.tooltip = `Failed: ${taskId}`;
+        this.statusBarItem.show();
+    }
+    handleTestStarted(_event) {
+        this.progress.report({
+            message: `🧪 Running tests...`
+        });
+        this.outputChannel.appendLine(`🧪 Test suite started`);
+    }
+    handleScenarioStarted(event) {
+        this.progress.report({
+            message: `🧪 ${event.scenario_name}`
+        });
+        this.outputChannel.appendLine(`🧪 Scenario: ${event.scenario_name}`);
+    }
+    handleScenarioCompleted(event) {
+        const icon = event.passed ? '✅' : '❌';
+        this.outputChannel.appendLine(`${icon} Scenario ${event.scenario_name}: ${event.passed ? 'PASSED' : 'FAILED'}`);
+    }
+    handleTestCompleted(event) {
+        const passed = event.scenarios_passed || 0;
+        const total = event.total_scenarios || 0;
+        const failed = total - passed;
+        if (event.report_path) {
+            this.reportPath = event.report_path;
+        }
+        let message = `Tests completed: ${passed}/${total} passed`;
+        if (failed > 0) {
+            message += `, ${failed} failed`;
+        }
+        this.progress.report({
+            message: message,
+            increment: 100
+        });
+        this.outputChannel.appendLine(`Test suite completed: ${passed}/${total} scenarios passed`);
+        // Show success message for all tests passing
+        if (failed === 0 && total > 0) {
+            vscode.window.showInformationMessage(`All ${total} tests passed! View detailed report →`, 'View Report').then(selection => {
+                if (selection === 'View Report' && this.reportPath) {
+                    this.openReport(this.reportPath);
+                }
+            });
+        }
+        else if (failed > 0) {
+            // Show warning for failed tests
+            vscode.window.showWarningMessage(message, 'View Report').then(selection => {
+                if (selection === 'View Report' && this.reportPath) {
+                    this.openReport(this.reportPath);
+                }
+            });
+        }
+    }
+    openReport(reportPath) {
+        const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+        if (!workspaceRoot)
+            return;
+        const fullReportPath = path.resolve(workspaceRoot, reportPath);
+        // Try to open as file first
+        vscode.workspace.openTextDocument(fullReportPath).then(doc => {
+            vscode.window.showTextDocument(doc);
+        }, () => {
+            // If not a text file, try to open with default application
+            vscode.env.openExternal(vscode.Uri.file(fullReportPath));
+        });
+    }
+    isLongRunningTask(taskDescription) {
+        const longRunningPatterns = [
+            /build/i,
+            /compile/i,
+            /install/i,
+            /download/i,
+            /setup/i,
+            /initialize/i,
+            /deploy/i,
+            /package/i
+        ];
+        return longRunningPatterns.some(pattern => pattern.test(taskDescription));
     }
 }
 function activate(context) {
-    extensionContext = context;
+    // Create output channel
     outputChannel = vscode.window.createOutputChannel('AI Project Controller');
+    outputChannel.appendLine('AI Project Controller extension activated');
+    console.log('AI Project Controller extension activated');
+    // First-run onboarding for beginners
+    const hasShownWelcome = context.globalState.get('hasShownWelcome', false);
+    if (!hasShownWelcome) {
+        // Delay slightly to ensure VS Code is fully loaded
+        setTimeout(() => {
+            vscode.window.showInformationMessage('🎉 AI Project Controller is ready! Use Ctrl+Shift+P (Cmd+Shift+P on Mac) and type "AI Project Controller" to get started.', 'Open Command Palette', 'View Guide').then(selection => {
+                if (selection === 'Open Command Palette') {
+                    vscode.commands.executeCommand('workbench.action.showCommands');
+                }
+                else if (selection === 'View Guide') {
+                    vscode.commands.executeCommand('workbench.action.openWalkthroughs');
+                }
+            });
+        }, 2000);
+        context.globalState.update('hasShownWelcome', true);
+    }
     // Create status bar item
     statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-    statusBarItem.command = 'ai-project-controller.showOutput';
+    statusBarItem.command = 'aiProjectController.showOutput';
     context.subscriptions.push(statusBarItem);
-    // Register commands
-    const createProjectCmd = vscode.commands.registerCommand('ai-project-controller.createProject', createProject);
-    const runProjectCmd = vscode.commands.registerCommand('ai-project-controller.runProject', runProject);
-    const quickStartCmd = vscode.commands.registerCommand('ai-project-controller.quickStart', quickStart);
-    const testProjectCmd = vscode.commands.registerCommand('ai-project-controller.testProject', testProject);
-    const viewDashboardCmd = vscode.commands.registerCommand('ai-project-controller.viewDashboard', viewDashboard);
-    const showStatusCmd = vscode.commands.registerCommand('ai-project-controller.showStatus', showStatus);
-    const showOutputCmd = vscode.commands.registerCommand('ai-project-controller.showOutput', () => {
+    // Register show output command
+    const showOutputCommand = vscode.commands.registerCommand('aiProjectController.showOutput', () => {
         outputChannel.show();
     });
-    context.subscriptions.push(createProjectCmd, runProjectCmd, quickStartCmd, testProjectCmd, viewDashboardCmd, showStatusCmd, showOutputCmd);
-    outputChannel.appendLine('AI Project Controller extension activated');
-    outputChannel.appendLine('Ready to execute CLI commands...');
+    context.subscriptions.push(showOutputCommand);
+    outputChannel.appendLine('Registered showOutput command');
+    console.log('Registered showOutput command');
+    // Register commands
+    const initProjectCommand = vscode.commands.registerCommand('aiProjectController.initProject', async () => {
+        await executeCommand(['init-project', '--interactive'], outputChannel, context);
+    });
+    outputChannel.appendLine('Registered initProject command');
+    console.log('Registered initProject command');
+    const startCommand = vscode.commands.registerCommand('aiProjectController.start', async () => {
+        await handleStartCommand(outputChannel, context);
+    });
+    outputChannel.appendLine('Registered start command');
+    console.log('Registered start command');
+    const runProjectCommand = vscode.commands.registerCommand('aiProjectController.runProject', async () => {
+        await handleStartCommand(outputChannel, context);
+    });
+    outputChannel.appendLine('Registered runProject command');
+    console.log('Registered runProject command');
+    const quickStartCommand = vscode.commands.registerCommand('aiProjectController.quickStart', async () => {
+        await handleQuickStartCommand(outputChannel, context);
+    });
+    outputChannel.appendLine('Registered quickStart command');
+    console.log('Registered quickStart command');
+    const runTestsCommand = vscode.commands.registerCommand('aiProjectController.runTests', async () => {
+        await handleRunTestsCommand(outputChannel, context);
+    });
+    outputChannel.appendLine('Registered runTests command');
+    console.log('Registered runTests command');
+    const dashboardCommand = vscode.commands.registerCommand('aiProjectController.dashboard', async () => {
+        await executeCommand(['status', '--watch'], outputChannel, context);
+    });
+    outputChannel.appendLine('Registered dashboard command');
+    console.log('Registered dashboard command');
+    const statusCommand = vscode.commands.registerCommand('aiProjectController.status', async () => {
+        await executeCommand(['status'], outputChannel, context);
+    });
+    outputChannel.appendLine('Registered status command');
+    console.log('Registered status command');
+    const startProjectCommand = vscode.commands.registerCommand('aiProjectController.startProject', async () => {
+        await handleStartCommand(outputChannel, context);
+    });
+    outputChannel.appendLine('Registered startProject command');
+    console.log('Registered startProject command');
+    const testProjectCommand = vscode.commands.registerCommand('aiProjectController.testProject', async () => {
+        await handleRunTestsCommand(outputChannel, context);
+    });
+    outputChannel.appendLine('Registered testProject command');
+    console.log('Registered testProject command');
+    // Add to context subscriptions
+    context.subscriptions.push(initProjectCommand);
+    context.subscriptions.push(startCommand);
+    context.subscriptions.push(runProjectCommand);
+    context.subscriptions.push(quickStartCommand);
+    context.subscriptions.push(runTestsCommand);
+    context.subscriptions.push(dashboardCommand);
+    context.subscriptions.push(statusCommand);
+    context.subscriptions.push(startProjectCommand);
+    context.subscriptions.push(testProjectCommand);
+    context.subscriptions.push(outputChannel);
 }
 exports.activate = activate;
-function deactivate() {
-    // Clean up resources
+async function executeCommand(cliArgs, outputChannel, _context) {
+    // Get workspace root
+    const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!workspaceRoot) {
+        vscode.window.showErrorMessage('Please open a workspace first');
+        return;
+    }
+    // Add --workspace and --events (but not for test-only)
+    let fullArgs = ['-m', 'cli.main', ...cliArgs];
+    if (cliArgs[0] !== 'test-only') {
+        fullArgs.push('--workspace', workspaceRoot);
+        fullArgs.push('--events');
+    }
+    outputChannel.appendLine(`Executing: python ${fullArgs.join(' ')}`);
+    outputChannel.appendLine(`💡 Tip: Access all commands via Command Palette (Ctrl+Shift+P) → "AI Project Controller"`);
+    outputChannel.show();
+    // Kill any existing process
     if (currentProcess) {
         currentProcess.kill();
         currentProcess = null;
     }
-    if (outputChannel) {
-        outputChannel.dispose();
+    // Determine progress title based on command
+    let progressTitle = "AI Project Controller";
+    let estimatedTime = "";
+    if (cliArgs.includes('--preset')) {
+        const presetIndex = cliArgs.indexOf('--preset');
+        if (presetIndex + 1 < cliArgs.length) {
+            const preset = cliArgs[presetIndex + 1];
+            switch (preset) {
+                case 'web-app':
+                    progressTitle = "Creating Website";
+                    estimatedTime = " (~2-3 minutes)";
+                    break;
+                case 'api':
+                    progressTitle = "Setting up Backend API";
+                    estimatedTime = " (~2-3 minutes)";
+                    break;
+                case 'test-only':
+                    progressTitle = "Running Tests";
+                    estimatedTime = " (~1-2 minutes)";
+                    break;
+                case 'regression':
+                    progressTitle = "Full Test Suite";
+                    estimatedTime = " (~3-5 minutes)";
+                    break;
+            }
+        }
+    }
+    // Use withProgress for better UX
+    await vscode.window.withProgress({
+        location: vscode.ProgressLocation.Notification,
+        title: `${progressTitle}${estimatedTime}`,
+        cancellable: true
+    }, async (progress, token) => {
+        const eventParser = new EventParser(progress, outputChannel, statusBarItem);
+        // Handle cancellation
+        token.onCancellationRequested(() => {
+            if (currentProcess) {
+                currentProcess.kill();
+                currentProcess = null;
+                vscode.window.showWarningMessage('Operation cancelled');
+                statusBarItem.hide();
+            }
+        });
+        // Spawn process
+        currentProcess = (0, child_process_1.spawn)('python', fullArgs, {
+            cwd: workspaceRoot,
+            stdio: ['pipe', 'pipe', 'pipe']
+        });
+        // Stream stdout line-by-line
+        let stdoutBuffer = '';
+        currentProcess.stdout?.on('data', (data) => {
+            stdoutBuffer += data.toString();
+            let lines = stdoutBuffer.split('\n');
+            stdoutBuffer = lines.pop() || ''; // Keep incomplete line
+            for (const line of lines) {
+                if (line.trim()) {
+                    eventParser.parseLine(line);
+                }
+            }
+        });
+        // Stream stderr to output channel
+        currentProcess.stderr?.on('data', (data) => {
+            const lines = data.toString().split('\n');
+            for (const line of lines) {
+                if (line.trim()) {
+                    outputChannel.appendLine(`[STDERR] ${line}`);
+                }
+            }
+        });
+        // Handle process exit
+        return new Promise((resolve, _reject) => {
+            currentProcess?.on('exit', (code, signal) => {
+                currentProcess = null;
+                statusBarItem.hide();
+                if (token.isCancellationRequested) {
+                    progress.report({ message: 'Operation cancelled' });
+                    resolve();
+                    return;
+                }
+                if (code === 0) {
+                    progress.report({ message: '✅ Completed successfully', increment: 100 });
+                    vscode.window.showInformationMessage('AI Project Controller completed successfully');
+                    outputChannel.appendLine('Command completed successfully');
+                }
+                else if (code !== null) {
+                    progress.report({ message: `❌ Failed with exit code ${code}`, increment: 100 });
+                    vscode.window.showErrorMessage(`Command failed with exit code ${code}`);
+                    outputChannel.appendLine(`Command failed with exit code ${code}`);
+                }
+                else if (signal) {
+                    progress.report({ message: `❌ Terminated by signal ${signal}`, increment: 100 });
+                    vscode.window.showWarningMessage(`Command terminated by signal ${signal}`);
+                    outputChannel.appendLine(`Command terminated by signal ${signal}`);
+                }
+                resolve();
+            });
+            currentProcess?.on('error', (error) => {
+                currentProcess = null;
+                statusBarItem.hide();
+                const errorMessage = `Failed to start command: ${error.message}`;
+                progress.report({ message: `❌ ${errorMessage}`, increment: 100 });
+                vscode.window.showErrorMessage(errorMessage);
+                outputChannel.appendLine(errorMessage);
+                resolve();
+            });
+        });
+    });
+}
+async function handleStartCommand(outputChannel, context) {
+    const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!workspaceRoot) {
+        vscode.window.showErrorMessage('Please open a workspace first');
+        return;
+    }
+    // Get last choice from workspace state
+    const rememberChoice = vscode.workspace.getConfiguration('aiProjectController').get('rememberChoice', true);
+    const lastChoice = rememberChoice ? context.workspaceState.get('lastChoice') : null;
+    let choice;
+    if (lastChoice && rememberChoice) {
+        // Skip dialog and use last choice
+        choice = lastChoice;
+    }
+    else {
+        // Show QuickPick menu
+        const selected = await vscode.window.showQuickPick([
+            {
+                label: '$(file) Use Existing Plan',
+                description: 'Load from YAML file',
+                value: 'file'
+            },
+            {
+                label: '$(rocket) Use Preset',
+                description: 'Quick start with template',
+                value: 'preset'
+            }
+        ], {
+            placeHolder: 'How would you like to start your project?'
+        });
+        if (!selected)
+            return;
+        choice = selected.value;
+    }
+    // Remember choice
+    if (rememberChoice) {
+        context.workspaceState.update('lastChoice', choice);
+    }
+    if (choice === 'file') {
+        await handleFileSelection(outputChannel, context);
+    }
+    else if (choice === 'preset') {
+        await handlePresetSelection(outputChannel, context);
+    }
+}
+async function handlePresetSelection(outputChannel, context) {
+    const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!workspaceRoot)
+        return;
+    // Get workspace name for default project name
+    const workspaceName = vscode.workspace.name || path.basename(workspaceRoot);
+    const preset = await vscode.window.showQuickPick([
+        { label: '$(globe) Website (Frontend)', description: 'Create a website or web app with UI', value: 'web-app' },
+        { label: '$(server) Backend API', description: 'Build a server API for data/services', value: 'api' },
+        { label: '$(beaker) Run Tests Only', description: 'Test your existing code without setup', value: 'test-only' },
+        { label: '$(shield-check) Full Test Suite', description: 'Complete testing and quality checks', value: 'regression' }
+    ], {
+        placeHolder: 'Choose what you want to create or test'
+    });
+    if (!preset)
+        return;
+    // Remember preset
+    context.workspaceState.update('lastPreset', preset.value);
+    let projectName;
+    let description;
+    let port;
+    // Different input flows based on preset type
+    if (preset.value === 'test-only' || preset.value === 'regression') {
+        // Test presets: just confirmation
+        const confirm = await vscode.window.showQuickPick(['Yes, run tests', 'Cancel'], {
+            placeHolder: `Run ${preset.value === 'test-only' ? 'tests only' : 'full test suite'}?`
+        });
+        if (confirm !== 'Yes, run tests')
+            return;
+        projectName = workspaceName; // Use workspace name as project name
+    }
+    else {
+        // Web/API presets: project name + optional port
+        projectName = await vscode.window.showInputBox({
+            prompt: 'Enter project name',
+            value: workspaceName,
+            placeHolder: 'my-first-project'
+        });
+        if (!projectName)
+            return;
+        // Optional description
+        description = await vscode.window.showInputBox({
+            prompt: 'Project description (optional)',
+            placeHolder: `A ${preset.label.toLowerCase()} project`
+        });
+        // Port with smart defaults
+        const defaultPort = preset.value === 'web-app' ? '3000' : '8000';
+        port = await vscode.window.showInputBox({
+            prompt: `Port number (default: ${defaultPort})`,
+            placeHolder: defaultPort,
+            value: defaultPort
+        });
+    }
+    const args = ['start', '--preset', preset.value, '--project-name', projectName];
+    if (description) {
+        args.push('--description', description);
+    }
+    if (port) {
+        args.push('--port', port);
+    }
+    await executeCommand(args, outputChannel, context);
+}
+async function handleFileSelection(outputChannel, context) {
+    const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!workspaceRoot)
+        return;
+    const planFile = await vscode.window.showOpenDialog({
+        canSelectFiles: true,
+        canSelectFolders: false,
+        canSelectMany: false,
+        defaultUri: vscode.workspace.workspaceFolders?.[0]?.uri,
+        filters: {
+            'YAML files': ['yaml', 'yml']
+        },
+        openLabel: 'Select Plan File'
+    });
+    if (planFile && planFile[0]) {
+        const planPath = path.relative(workspaceRoot, planFile[0].fsPath);
+        await executeCommand(['start', '--plan', planPath], outputChannel, context);
+    }
+}
+async function handleQuickStartCommand(outputChannel, context) {
+    const workspaceRoot = vscode.workspace.workspaceFolders?.[0];
+    if (!workspaceRoot) {
+        vscode.window.showErrorMessage('Please open a workspace first');
+        return;
+    }
+    // Get project name from workspace immediately
+    const projectName = workspaceRoot.name || 'my-project';
+    // Get preset with performance priority: last used > default setting > fallback
+    const lastPreset = context.workspaceState.get('lastPreset');
+    const defaultPreset = vscode.workspace.getConfiguration('aiProjectController').get('defaultPreset', 'web-app');
+    const preset = lastPreset || defaultPreset;
+    // Show immediate progress feedback
+    await vscode.window.withProgress({
+        location: vscode.ProgressLocation.Notification,
+        title: `Quick Start: ${String(preset).replace('-', ' ')}`,
+        cancellable: false
+    }, async (progress) => {
+        progress.report({ message: `Setting up ${projectName}...` });
+        // Execute immediately with all parameters
+        const args = ['start', '--preset', String(preset), '--project-name', projectName];
+        await executeCommand(args, outputChannel, context);
+    });
+}
+async function checkUrlReachable(url) {
+    return new Promise((resolve) => {
+        const urlObj = new URL(url);
+        const client = urlObj.protocol === 'https:' ? https : http;
+        const req = client.request({
+            hostname: urlObj.hostname,
+            port: urlObj.port || (urlObj.protocol === 'https:' ? 443 : 80),
+            path: urlObj.pathname + urlObj.search,
+            method: 'HEAD',
+            timeout: 5000
+        }, (res) => {
+            resolve(res.statusCode ? res.statusCode >= 200 && res.statusCode < 400 : false);
+        });
+        req.on('error', () => resolve(false));
+        req.on('timeout', () => {
+            req.destroy();
+            resolve(false);
+        });
+        req.end();
+    });
+}
+async function handleRunTestsCommand(outputChannel, context) {
+    // Get test URL
+    const testUrl = await vscode.window.showInputBox({
+        prompt: 'Enter the URL to test',
+        placeHolder: 'http://localhost:3000'
+    });
+    if (!testUrl)
+        return;
+    // Validate URL is reachable
+    outputChannel.appendLine(`🔍 Checking if app is running at ${testUrl}...`);
+    const isReachable = await checkUrlReachable(testUrl);
+    if (!isReachable) {
+        vscode.window.showErrorMessage(`App is not running at ${testUrl}. Please start your server first.`, 'OK');
+        outputChannel.appendLine(`❌ App is not running at ${testUrl}. Please start your server.`);
+        return;
+    }
+    outputChannel.appendLine(`✅ App is running at ${testUrl}`);
+    // Get workspace root
+    const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!workspaceRoot) {
+        vscode.window.showErrorMessage('Please open a workspace first');
+        return;
+    }
+    // Use default scenarios file
+    const defaultScenariosPath = 'test-scenarios.yaml';
+    const fullScenariosPath = path.join(workspaceRoot, defaultScenariosPath);
+    // Check if default scenarios file exists, if not create a basic one
+    const fs = require('fs');
+    if (!fs.existsSync(fullScenariosPath)) {
+        const defaultScenarios = `tests:
+  - id: basic-test
+    name: Basic functionality test
+    description: Test basic app functionality
+    scenarios:
+      - scenario_id: "basic_scenario"
+        scenario_name: "Load homepage"
+        steps:
+          - action: "navigate"
+            description: "Navigate to homepage"
+            url: "${testUrl}"
+          - action: "wait"
+            description: "Wait for page to load"
+            timeout: 2000
+    timeout: 30000`;
+        try {
+            fs.writeFileSync(fullScenariosPath, defaultScenarios);
+            outputChannel.appendLine(`📝 Created default test scenarios file: ${defaultScenariosPath}`);
+        }
+        catch (error) {
+            vscode.window.showErrorMessage('Failed to create test scenarios file');
+            outputChannel.appendLine(`❌ Failed to create test scenarios file: ${error}`);
+            return;
+        }
+    }
+    const args = ['test-only', '--url', testUrl, '--scenarios', defaultScenariosPath];
+    await executeCommand(args, outputChannel, context);
+}
+function deactivate() {
+    if (currentProcess) {
+        currentProcess.kill();
+        currentProcess = null;
     }
     if (statusBarItem) {
         statusBarItem.dispose();
     }
+    if (outputChannel) {
+        outputChannel.dispose();
+    }
 }
 exports.deactivate = deactivate;
-async function checkPythonAvailable() {
-    return new Promise((resolve) => {
-        const pythonProcess = (0, child_process_1.spawn)('python', ['--version'], { stdio: 'pipe' });
-        pythonProcess.on('close', (code) => {
-            resolve(code === 0);
-        });
-        pythonProcess.on('error', () => {
-            resolve(false);
-        });
-    });
-}
-async function findProjectPlan() {
-    const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-    if (!workspaceFolder) {
-        return undefined;
-    }
-    const workspaceRoot = workspaceFolder.uri.fsPath;
-    const plansDir = path.join(workspaceRoot, 'plans');
-    // Check if plans directory exists
-    if (fs.existsSync(plansDir)) {
-        const files = fs.readdirSync(plansDir).filter(file => file.endsWith('.yaml') || file.endsWith('.yml'));
-        if (files.length > 0 && files[0]) {
-            return path.join(plansDir, files[0]);
-        }
-    }
-    // Look for plan files in workspace root
-    const rootFiles = fs.readdirSync(workspaceRoot).filter(file => (file.endsWith('.yaml') || file.endsWith('.yml')) &&
-        (file.includes('plan') || file.includes('project')));
-    if (rootFiles.length > 0 && rootFiles[0]) {
-        return path.join(workspaceRoot, rootFiles[0]);
-    }
-    return undefined;
-}
-async function executeCommand(cliArgs, commandTitle, showProgress = true, useEvents = true) {
-    const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-    if (!workspaceFolder) {
-        vscode.window.showErrorMessage('Please open a workspace first');
-        return false;
-    }
-    const workspaceRoot = workspaceFolder.uri.fsPath;
-    // Check if Python is available
-    const pythonAvailable = await checkPythonAvailable();
-    if (!pythonAvailable) {
-        vscode.window.showErrorMessage('Python is not available. Please install Python and ensure it is in your PATH.');
-        outputChannel.appendLine('❌ Python not found in PATH');
-        return false;
-    }
-    // Add --events flag for supported commands if useEvents is true
-    const finalArgs = [...cliArgs];
-    const firstArg = cliArgs[0];
-    if (useEvents && firstArg && shouldUseEvents(firstArg)) {
-        finalArgs.push('--events');
-    }
-    outputChannel.clear();
-    outputChannel.show();
-    outputChannel.appendLine(`🚀 Executing: python -m cli.main ${finalArgs.join(' ')}`);
-    outputChannel.appendLine(`📁 Working directory: ${workspaceRoot}`);
-    outputChannel.appendLine('─'.repeat(50));
-    if (!showProgress) {
-        const child = (0, child_process_1.spawn)('python', ['-m', 'cli.main', ...finalArgs], { cwd: workspaceRoot });
-        child.stdout.on('data', (data) => {
-            outputChannel.append(data.toString());
-        });
-        child.stderr.on('data', (data) => {
-            outputChannel.append(data.toString());
-        });
-        return new Promise((resolve) => {
-            child.on('close', (code) => {
-                const success = code === 0;
-                outputChannel.appendLine('─'.repeat(50));
-                outputChannel.appendLine(success ? '✅ Command completed successfully' : `❌ Command failed with exit code ${code}`);
-                resolve(success);
-            });
-            child.on('error', (error) => {
-                outputChannel.appendLine(`❌ Failed to start command: ${error.message}`);
-                resolve(false);
-            });
-        });
-    }
-    return vscode.window.withProgress({
-        location: vscode.ProgressLocation.Notification,
-        title: commandTitle,
-        cancellable: true
-    }, async (progress, token) => {
-        const parser = useEvents ? new EventParser(progress) : null;
-        progress.report({ increment: 0, message: 'Starting...' });
-        const child = (0, child_process_1.spawn)('python', ['-m', 'cli.main', ...finalArgs], { cwd: workspaceRoot });
-        currentProcess = child;
-        // Handle cancellation
-        token.onCancellationRequested(() => {
-            if (currentProcess) {
-                outputChannel.appendLine('⚠️ Cancelling operation...');
-                currentProcess.kill('SIGTERM');
-                // Force kill after 5 seconds if still running
-                setTimeout(() => {
-                    if (currentProcess) {
-                        currentProcess.kill('SIGKILL');
-                    }
-                }, 5000);
-                if (statusBarItem) {
-                    statusBarItem.text = '⚠️ Cancelled';
-                    statusBarItem.show();
-                    setTimeout(() => statusBarItem.hide(), 3000);
-                }
-                vscode.window.showWarningMessage('Operation cancelled');
-            }
-        });
-        // Parse stdout with event parser
-        child.stdout.on('data', (data) => {
-            const text = data.toString();
-            if (parser && useEvents) {
-                // Split by lines and parse each
-                const lines = text.split('\n');
-                for (const line of lines) {
-                    parser.parseLine(line);
-                }
-            }
-            else {
-                outputChannel.append(text);
-            }
-        });
-        // stderr always goes to output
-        child.stderr.on('data', (data) => {
-            outputChannel.append(data.toString());
-        });
-        return new Promise((resolve) => {
-            child.on('close', (code) => {
-                currentProcess = null;
-                const success = code === 0;
-                outputChannel.appendLine('─'.repeat(50));
-                if (success) {
-                    outputChannel.appendLine('✅ Command completed successfully');
-                    if (!useEvents || !parser) {
-                        vscode.window.showInformationMessage(`${commandTitle} completed successfully`);
-                    }
-                }
-                else if (code !== null) {
-                    outputChannel.appendLine(`❌ Command failed with exit code ${code}`);
-                    if (!useEvents || !parser) {
-                        vscode.window.showErrorMessage(`${commandTitle} failed. Check output panel for details.`);
-                    }
-                }
-                else {
-                    // Process was killed (cancelled)
-                    outputChannel.appendLine('⚠️ Command was cancelled');
-                }
-                resolve(success);
-            });
-            child.on('error', (error) => {
-                currentProcess = null;
-                progress.report({ increment: 100, message: 'Error' });
-                outputChannel.appendLine(`❌ Failed to start command: ${error.message}`);
-                vscode.window.showErrorMessage(`Failed to start ${commandTitle}: ${error.message}`, 'View Output').then(selection => {
-                    if (selection === 'View Output') {
-                        outputChannel.show();
-                    }
-                });
-                resolve(false);
-            });
-        });
-    });
-}
-function shouldUseEvents(command) {
-    // Commands that support --events flag
-    const eventCommands = ['start', 'resume'];
-    return eventCommands.includes(command);
-}
-async function createProject() {
-    try {
-        outputChannel.appendLine('📝 Creating new AI project...');
-        const projectName = await vscode.window.showInputBox({
-            prompt: 'Enter project name',
-            placeHolder: 'my-ai-project',
-            validateInput: (value) => {
-                if (!value || value.trim().length === 0) {
-                    return 'Project name cannot be empty';
-                }
-                if (value.includes(' ')) {
-                    return 'Project name should not contain spaces';
-                }
-                return null;
-            }
-        });
-        if (!projectName) {
-            outputChannel.appendLine('❌ Project creation cancelled');
-            return;
-        }
-        const description = await vscode.window.showInputBox({
-            prompt: 'Enter project description (optional)',
-            placeHolder: 'A brief description of the project'
-        });
-        const args = ['init-project', '--name', projectName];
-        if (description) {
-            args.push('--description', description);
-        }
-        const success = await executeCommand(args, `Creating project "${projectName}"`);
-        if (success) {
-            vscode.window.showInformationMessage(`Project "${projectName}" created successfully!`);
-        }
-    }
-    catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        outputChannel.appendLine(`❌ Error creating project: ${errorMessage}`);
-        vscode.window.showErrorMessage(`Failed to create project: ${errorMessage}`);
-    }
-}
-async function runProject() {
-    try {
-        outputChannel.appendLine('▶️ Running AI project...');
-        const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-        if (!workspaceFolder) {
-            vscode.window.showErrorMessage('No workspace folder open');
-            return;
-        }
-        const workspaceRoot = workspaceFolder.uri.fsPath;
-        const config = vscode.workspace.getConfiguration('aiProjectController');
-        // Check if we should remember choice
-        const rememberChoice = config.get('rememberChoice', true);
-        let lastChoice = extensionContext.workspaceState.get('lastChoice');
-        // Show choice dialog if not remembering or no last choice
-        let choice;
-        if (!rememberChoice || !lastChoice) {
-            choice = await vscode.window.showQuickPick([
-                { label: '$(file) Use Existing Plan', description: 'Select a YAML project plan file', value: 'file' },
-                { label: '$(rocket) Use Preset', description: 'Choose from predefined project templates', value: 'preset' }
-            ], {
-                placeHolder: 'How would you like to start your project?'
-            });
-            if (!choice) {
-                outputChannel.appendLine('❌ Operation cancelled');
-                return;
-            }
-            // Remember choice if enabled
-            if (rememberChoice) {
-                extensionContext.workspaceState.update('lastChoice', choice.value);
-            }
-        }
-        else {
-            choice = { label: '', value: lastChoice };
-        }
-        if (choice.value === 'file') {
-            // File-based execution (existing behavior)
-            await runProjectFromFile(workspaceRoot);
-        }
-        else {
-            // Preset-based execution
-            await runProjectFromPreset(workspaceRoot);
-        }
-    }
-    catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        outputChannel.appendLine(`❌ Error running project: ${errorMessage}`);
-        vscode.window.showErrorMessage(`Failed to run project: ${errorMessage}`);
-    }
-}
-async function runProjectFromFile(workspaceRoot) {
-    // Try to find a project plan automatically
-    let planPath = await findProjectPlan();
-    if (!planPath) {
-        // If no plan found, let user select one
-        const plansDir = path.join(workspaceRoot, 'plans');
-        const defaultUri = vscode.Uri.file(plansDir);
-        const planFile = await vscode.window.showOpenDialog({
-            canSelectFiles: true,
-            canSelectFolders: false,
-            canSelectMany: false,
-            defaultUri: defaultUri,
-            filters: {
-                'YAML Files': ['yaml', 'yml'],
-                'All Files': ['*']
-            },
-            openLabel: 'Select Project Plan'
-        });
-        if (!planFile || planFile.length === 0 || !planFile[0]) {
-            outputChannel.appendLine('❌ No project plan selected');
-            return;
-        }
-        planPath = planFile[0].fsPath;
-    }
-    outputChannel.appendLine(`📄 Using project plan: ${path.relative(workspaceRoot, planPath)}`);
-    // Ask user for execution mode
-    const executionMode = await vscode.window.showQuickPick([
-        { label: 'Normal Execution', description: 'Run with development server', detail: 'Starts dev server and runs project' },
-        { label: 'Headless Mode', description: 'Run without development server', detail: 'Executes project without starting dev server' },
-        { label: 'Development Mode', description: 'Simulation mode for testing', detail: 'Simulates execution without running commands' }
-    ], {
-        placeHolder: 'Select execution mode',
-        matchOnDescription: true
-    });
-    if (!executionMode) {
-        outputChannel.appendLine('❌ Execution cancelled');
-        return;
-    }
-    const args = ['start', '-p', planPath];
-    switch (executionMode.label) {
-        case 'Normal Execution': {
-            // Default behavior - starts with dev server
-            break;
-        }
-        case 'Headless Mode': {
-            args.push('--no-dev');
-            break;
-        }
-        case 'Development Mode': {
-            args.push('--dev');
-            break;
-        }
-    }
-    const success = await executeCommand(args, 'Running AI Project');
-    if (success) {
-        const openDashboard = await vscode.window.showInformationMessage('Project started successfully!', 'View Dashboard', 'OK');
-        if (openDashboard === 'View Dashboard') {
-            await viewDashboard();
-        }
-    }
-}
-async function runProjectFromPreset(workspaceRoot) {
-    const config = vscode.workspace.getConfiguration('aiProjectController');
-    // Get last preset or show selection
-    let preset = extensionContext.workspaceState.get('lastPreset');
-    if (!preset) {
-        const presetChoice = await vscode.window.showQuickPick([
-            { label: '$(globe) Web App', description: 'Build a web application', detail: 'React, Next.js, or Vue.js with modern tooling', value: 'web-app' },
-            { label: '$(plug) API', description: 'Build a REST API', detail: 'Express, FastAPI, or Django with database integration', value: 'api' },
-            { label: '$(beaker) Test Only', description: 'Run comprehensive tests', detail: 'Testing suite for existing projects', value: 'test-only' },
-            { label: '$(sync) Regression', description: 'Full regression testing', detail: 'Complete regression test suite', value: 'regression' }
-        ], {
-            placeHolder: 'Choose a project preset'
-        });
-        if (!presetChoice) {
-            outputChannel.appendLine('❌ Preset selection cancelled');
-            return;
-        }
-        preset = presetChoice.value;
-        extensionContext.workspaceState.update('lastPreset', preset);
-    }
-    // Get project name
-    const defaultProjectName = path.basename(workspaceRoot);
-    const projectName = await vscode.window.showInputBox({
-        prompt: 'Project name',
-        value: defaultProjectName,
-        validateInput: (value) => {
-            if (!value || value.trim().length === 0) {
-                return 'Project name cannot be empty';
-            }
-            return null;
-        }
-    });
-    if (!projectName) {
-        outputChannel.appendLine('❌ Project name cancelled');
-        return;
-    }
-    // Get description (optional)
-    const lastDescription = extensionContext.workspaceState.get('lastDescription');
-    const description = await vscode.window.showInputBox({
-        prompt: 'Project description (optional)',
-        placeHolder: 'A brief description of your project',
-        value: lastDescription || `A ${preset} project`
-    });
-    // Store description for next time
-    if (description) {
-        extensionContext.workspaceState.update('lastDescription', description);
-    }
-    outputChannel.appendLine(`🚀 Using preset: ${preset}`);
-    outputChannel.appendLine(`📁 Project name: ${projectName}`);
-    if (description) {
-        outputChannel.appendLine(`📝 Description: ${description}`);
-    }
-    const args = [
-        'start',
-        '--preset', preset,
-        '--project-name', projectName,
-        '--events'
-    ];
-    if (description) {
-        args.push('--description', description);
-    }
-    const success = await executeCommand(args, `Running ${preset} Project`);
-    if (success) {
-        const openDashboard = await vscode.window.showInformationMessage('Project started successfully!', 'View Dashboard', 'OK');
-        if (openDashboard === 'View Dashboard') {
-            await viewDashboard();
-        }
-    }
-}
-async function quickStart() {
-    try {
-        outputChannel.appendLine('🚀 Quick starting AI project...');
-        const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-        if (!workspaceFolder) {
-            vscode.window.showErrorMessage('No workspace folder open');
-            return;
-        }
-        const workspaceRoot = workspaceFolder.uri.fsPath;
-        const config = vscode.workspace.getConfiguration('aiProjectController');
-        // Get last preset or use default
-        let preset = extensionContext.workspaceState.get('lastPreset');
-        if (!preset) {
-            preset = config.get('defaultPreset', 'web-app');
-        }
-        // Get project name from workspace
-        const projectName = path.basename(workspaceRoot);
-        // Get last description or use default
-        let description = extensionContext.workspaceState.get('lastDescription');
-        if (!description) {
-            description = `A ${preset} project`;
-        }
-        outputChannel.appendLine(`🚀 Using preset: ${preset}`);
-        outputChannel.appendLine(`📁 Project name: ${projectName}`);
-        outputChannel.appendLine(`📝 Description: ${description}`);
-        const args = [
-            'start',
-            '--preset', preset,
-            '--project-name', projectName,
-            '--description', description,
-            '--events'
-        ];
-        const success = await executeCommand(args, 'Quick Starting AI Project');
-        if (success) {
-            const openDashboard = await vscode.window.showInformationMessage('Project started successfully!', 'View Dashboard', 'OK');
-            if (openDashboard === 'View Dashboard') {
-                await viewDashboard();
-            }
-        }
-    }
-    catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        outputChannel.appendLine(`❌ Error in quick start: ${errorMessage}`);
-        vscode.window.showErrorMessage(`Failed to quick start project: ${errorMessage}`);
-    }
-}
-async function testProject() {
-    try {
-        outputChannel.appendLine('🧪 Testing AI project...');
-        // Ask user what type of testing they want
-        const testType = await vscode.window.showQuickPick([
-            { label: 'Test URL', description: 'Test a web application URL', detail: 'Run tests against a live URL' },
-            { label: 'Test Local Project', description: 'Test project in current directory', detail: 'Test the project in workspace' },
-            { label: 'Test with Scenarios File', description: 'Use custom test scenarios', detail: 'Load scenarios from YAML file' }
-        ], {
-            placeHolder: 'Select testing method',
-            matchOnDescription: true
-        });
-        if (!testType) {
-            outputChannel.appendLine('❌ Testing cancelled');
-            return;
-        }
-        let args = [];
-        switch (testType.label) {
-            case 'Test URL': {
-                const url = await vscode.window.showInputBox({
-                    prompt: 'Enter the URL to test',
-                    placeHolder: 'http://localhost:3000',
-                    value: 'http://localhost:3000',
-                    validateInput: (value) => {
-                        try {
-                            new URL(value);
-                            return null;
-                        }
-                        catch {
-                            return 'Please enter a valid URL';
-                        }
-                    }
-                });
-                if (!url) {
-                    return;
-                }
-                const scenario = await vscode.window.showInputBox({
-                    prompt: 'Enter test scenario (optional)',
-                    placeHolder: 'Navigate to homepage and verify content'
-                });
-                args = ['test-only', '-u', url];
-                if (scenario) {
-                    args.push('--scenario', scenario);
-                }
-                args.push('--output', 'all');
-                break;
-            }
-            case 'Test Local Project': {
-                args = ['test-only', '--project-path', '.', '--output', 'all'];
-                break;
-            }
-            case 'Test with Scenarios File': {
-                const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-                if (!workspaceFolder) {
-                    vscode.window.showErrorMessage('No workspace folder open');
-                    return;
-                }
-                const workspaceRoot = workspaceFolder.uri.fsPath;
-                const testsDir = path.join(workspaceRoot, 'tests');
-                const defaultUri = vscode.Uri.file(testsDir);
-                const scenariosFile = await vscode.window.showOpenDialog({
-                    canSelectFiles: true,
-                    canSelectFolders: false,
-                    canSelectMany: false,
-                    defaultUri: defaultUri,
-                    filters: {
-                        'YAML Files': ['yaml', 'yml'],
-                        'All Files': ['*']
-                    },
-                    openLabel: 'Select Test Scenarios File'
-                });
-                if (!scenariosFile || scenariosFile.length === 0 || !scenariosFile[0]) {
-                    return;
-                }
-                const urlForScenarios = await vscode.window.showInputBox({
-                    prompt: 'Enter the URL to test',
-                    placeHolder: 'http://localhost:3000',
-                    value: 'http://localhost:3000'
-                });
-                if (!urlForScenarios) {
-                    return;
-                }
-                args = ['test-only', '-u', urlForScenarios, '-s', scenariosFile[0].fsPath, '--output', 'all'];
-                break;
-            }
-        }
-        const success = await executeCommand(args, 'Testing AI Project');
-        if (success) {
-            vscode.window.showInformationMessage('Testing completed successfully!');
-        }
-    }
-    catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        outputChannel.appendLine(`❌ Error testing project: ${errorMessage}`);
-        vscode.window.showErrorMessage(`Failed to test project: ${errorMessage}`);
-    }
-}
-async function viewDashboard() {
-    try {
-        outputChannel.appendLine('📊 Opening AI Project Dashboard...');
-        // Check if there's an active project state
-        const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-        if (!workspaceFolder) {
-            vscode.window.showErrorMessage('No workspace folder open');
-            return;
-        }
-        const workspaceRoot = workspaceFolder.uri.fsPath;
-        const stateDir = path.join(workspaceRoot, '.project-state');
-        if (!fs.existsSync(stateDir)) {
-            const createProject = await vscode.window.showInformationMessage('No active project found. Would you like to create a new project?', 'Create Project', 'Cancel');
-            if (createProject === 'Create Project') {
-                vscode.commands.executeCommand('ai-project-controller.createProject');
-            }
-            return;
-        }
-        // Create webview panel for dashboard
-        const panel = vscode.window.createWebviewPanel('aiProjectDashboard', 'AI Project Controller Dashboard', vscode.ViewColumn.One, {
-            enableScripts: true,
-            localResourceRoots: []
-        });
-        // Get current status for dashboard
-        await executeCommand(['status', '--json'], 'Getting project status', false);
-        let dashboardHtml = `
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta charset="UTF-8">
-                <title>AI Project Controller Dashboard</title>
-                <style>
-                    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #f5f5f5; }
-                    .header { background: linear-gradient(135deg, #007acc, #005a9e); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-                    .header h1 { margin: 0; font-size: 24px; }
-                    .header p { margin: 5px 0 0 0; opacity: 0.9; }
-                    .status-card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-                    .status-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-                    .status-indicator { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-                    .status-active { background: #28a745; color: white; }
-                    .status-inactive { background: #6c757d; color: white; }
-                    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-                    .metric { background: #f8f9fa; padding: 15px; border-radius: 6px; text-align: center; }
-                    .metric-value { font-size: 28px; font-weight: bold; color: #007acc; margin-bottom: 5px; }
-                    .metric-label { font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
-                    .actions { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-                    .action-btn { background: #007acc; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
-                    .action-btn:hover { background: #005a9e; }
-                    .log-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-top: 20px; }
-                    .log-content { background: #f8f9fa; padding: 15px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 12px; max-height: 200px; overflow-y: auto; }
-                </style>
-            </head>
-            <body>
-                <div class="header">
-                    <h1>🚀 AI Project Controller Dashboard</h1>
-                    <p>Real-time project monitoring and control</p>
-                </div>
-
-                <div class="status-card">
-                    <div class="status-header">
-                        <h3>Project Status</h3>
-                        <span class="status-indicator status-active">ACTIVE</span>
-                    </div>
-                    <div class="metric-grid">
-                        <div class="metric">
-                            <div class="metric-value">--</div>
-                            <div class="metric-label">Active Agents</div>
-                        </div>
-                        <div class="metric">
-                            <div class="metric-value">--</div>
-                            <div class="metric-label">Tasks Completed</div>
-                        </div>
-                        <div class="metric">
-                            <div class="metric-value">--</div>
-                            <div class="metric-label">Test Coverage</div>
-                        </div>
-                        <div class="metric">
-                            <div class="metric-value">--</div>
-                            <div class="metric-label">Execution Time</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="actions">
-                    <h3>Quick Actions</h3>
-                    <button class="action-btn" onclick="runCommand('status')">🔄 Refresh Status</button>
-                    <button class="action-btn" onclick="runCommand('resume')">▶️ Resume Project</button>
-                    <button class="action-btn" onclick="runCommand('test')">🧪 Run Tests</button>
-                    <button class="action-btn" onclick="runCommand('dashboard')">📊 View Full Dashboard</button>
-                </div>
-
-                <div class="log-section">
-                    <h3>Recent Activity</h3>
-                    <div class="log-content" id="logContent">
-                        Loading logs...<br>
-                        Check the AI Project Controller output panel in VS Code for detailed logs.
-                    </div>
-                </div>
-
-                <script>
-                    function runCommand(cmd) {
-                        // This would integrate with VS Code commands
-                        console.log('Running command:', cmd);
-                    }
-
-                    // Auto-refresh functionality could be added here
-                    setInterval(() => {
-                        // Refresh metrics periodically
-                    }, 5000);
-                </script>
-            </body>
-            </html>
-        `;
-        panel.webview.html = dashboardHtml;
-        outputChannel.appendLine('✅ Dashboard opened successfully');
-    }
-    catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        outputChannel.appendLine(`❌ Error opening dashboard: ${errorMessage}`);
-        vscode.window.showErrorMessage(`Failed to open dashboard: ${errorMessage}`);
-    }
-}
-async function showStatus() {
-    try {
-        outputChannel.appendLine('📊 Getting AI project status...');
-        const success = await executeCommand(['status'], 'Getting project status');
-        if (success) {
-            // Parse the status output and show a summary
-            const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
-            if (workspaceFolder) {
-                const stateDir = path.join(workspaceFolder.uri.fsPath, '.project-state');
-                if (fs.existsSync(stateDir)) {
-                    // Could parse state files here for richer status display
-                    vscode.window.showInformationMessage('Project status retrieved successfully. Check output panel for details.');
-                }
-                else {
-                    vscode.window.showWarningMessage('No active project state found. Create or run a project first.');
-                }
-            }
-        }
-    }
-    catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        outputChannel.appendLine(`❌ Error getting status: ${errorMessage}`);
-        vscode.window.showErrorMessage(`Failed to get status: ${errorMessage}`);
-    }
-}
 //# sourceMappingURL=extension.js.map

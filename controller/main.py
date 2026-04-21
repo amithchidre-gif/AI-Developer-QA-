@@ -209,17 +209,18 @@ class ProjectController:
             self.logger.info("Project execution completed successfully")
             self.current_state.status = ProjectStatus.DONE
             # Emit project_completed event
+            total_tasks_completed = sum(1 for phase in self.project_plan.phases for task in phase.tasks)
             self.event_logger.emit_event("project_completed",
-                project_id=str(self.project_plan.id) if self.project_plan else "unknown",
-                duration_seconds=round(duration, 2),
-                final_status="success"
+                project_id=self.project_id,
+                duration=round(duration, 2),
+                total_tasks_completed=total_tasks_completed
             )
         else:
             self.logger.error("Project execution failed")
             self.current_state.status = ProjectStatus.ERROR
             # Emit project_failed event
             self.event_logger.emit_event("project_failed",
-                project_id=self.project_id or "unknown",
+                project_id=self.project_id,
                 error_message="Project execution failed",
                 failed_at_phase=getattr(self.current_state, 'current_phase', None) if self.current_state else None
             )

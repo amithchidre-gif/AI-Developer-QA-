@@ -4,17 +4,22 @@
 
 1. [Introduction](#introduction)
 2. [Quick Start](#quick-start)
-3. [Project Management](#project-management)
+3. [VS Code Extension](#vs-code-extension)
+   - [Installation](#installation)
+   - [Commands](#commands)
+   - [Configuration](#configuration)
+4. [Project Management](#project-management)
    - [Creating Projects](#creating-projects)
-   - [Project Plans](#project-plans)
+   - [Project Presets](#project-presets)
    - [Project Execution](#project-execution)
    - [Monitoring Progress](#monitoring-progress)
    - [Pausing and Resuming](#pausing-and-resuming)
-4. [Testing Features](#testing-features)
+5. [Testing Features](#testing-features)
    - [Standalone Test Agent](#standalone-test-agent)
    - [Test Scenarios](#test-scenarios)
    - [Report Generation](#report-generation)
-5. [CLI Commands Reference](#cli-commands-reference)
+6. [CLI Commands Reference](#cli-commands-reference)
+   - [Global Options](#global-options)
    - [init-project](#init-project)
    - [start](#start)
    - [status](#status)
@@ -22,17 +27,18 @@
    - [test-only](#test-only)
    - [validate](#validate)
    - [dashboard](#dashboard)
-6. [Configuration](#configuration)
+   - [list-presets](#list-presets)
+7. [Configuration](#configuration)
    - [Environment Setup](#environment-setup)
    - [Project Configuration](#project-configuration)
    - [Agent Configuration](#agent-configuration)
-7. [Advanced Features](#advanced-features)
+8. [Advanced Features](#advanced-features)
    - [Error Recovery](#error-recovery)
    - [Dependency Management](#dependency-management)
    - [Custom Agents](#custom-agents)
    - [State Management](#state-management)
-8. [Troubleshooting](#troubleshooting)
-9. [Best Practices](#best-practices)
+9. [Troubleshooting](#troubleshooting)
+10. [Best Practices](#best-practices)
 
 ## Introduction
 
@@ -40,19 +46,21 @@ AI Project Controller is an intelligent orchestration system that coordinates mu
 
 ### Key Features
 
-- **Multi-Agent Coordination**: Orchestrate different AI agents (Copilot, Roo, etc.)
-- **Project Planning**: YAML-based declarative project plans
-- **Automated Testing**: Built-in testing with Playwright integration
-- **Error Recovery**: Automatic error detection and fix generation
-- **Real-Time Monitoring**: Live progress tracking and status updates
-- **State Persistence**: Resume projects after interruptions
-- **Rich CLI**: Intuitive command-line interface with comprehensive help
+- **🤖 Multi-Agent Coordination**: Orchestrate different AI agents (Copilot, Roo, etc.)
+- **📋 Project Presets**: Ready-to-use templates for common project types
+- **🧪 Automated Testing**: Built-in testing with Playwright integration
+- **💻 VS Code Integration**: Seamless development experience with extension
+- **📊 Real-Time Monitoring**: Live progress tracking and status updates
+- **🔄 Error Recovery**: Automatic error detection and retry mechanisms
+- **💾 State Persistence**: Resume projects after interruptions
+- **🎯 Rich CLI**: Intuitive command-line interface with comprehensive help
+- **⚡ Quick Start**: One-click project initialization with smart defaults
 
 ## Quick Start
 
 ### Prerequisites
 
-- Python 3.9 or higher
+- Python 3.8 or higher
 - Git
 - Node.js (for web development projects)
 - Playwright (automatically installed)
@@ -71,44 +79,153 @@ pip install -e .
 python -m cli.main --version
 ```
 
+### VS Code Extension (Recommended)
+
+For the best experience, install the AI Project Controller VS Code extension:
+
+1. Download `ai-project-controller-0.1.0.vsix` from the releases
+2. In VS Code: `Extensions → Install from VSIX...`
+3. Or via CLI: `code --install-extension ai-project-controller-0.1.0.vsix`
+
 ### Your First Project
 
-```bash
-# Create a new project plan
-python -m cli.main init-project --name "My First Project" --description "A demo project"
+#### Using VS Code Extension (Recommended)
 
-# Start project execution
-python -m cli.main start -p plans/my-project.yaml
+1. **Quick Start**: Press `Ctrl+Shift+P`, type "AI Project Controller: Quick Start"
+   - Automatically uses your workspace name as project name
+   - Uses last selected preset or default (web-app)
+   - Starts immediately with no prompts
+
+2. **Interactive Start**: "AI Project Controller: Start"
+   - Choose between existing plan files or presets
+   - Guided selection with visual feedback
+
+#### Using CLI
+
+```bash
+# List available presets
+python -m cli.main list-presets
+
+# Start with a preset
+python -m cli.main start --preset web-app --project-name "my-app"
+
+# Start with custom plan
+python -m cli.main start --plan plans/my-project.yaml
 
 # Monitor progress
-python -m cli.main status
+python -m cli.main status --json
 
 # View rich dashboard
 python -m cli.main dashboard
 ```
 
+## ⚠️ Important: VS Code Extension Usage
+
+**This is a VS Code Extension - NOT a Chat Command!**
+
+If you're using the VS Code extension:
+
+1. **Open Command Palette**: Press `Ctrl+Shift+P` (Windows/Linux) or `Cmd+Shift+P` (Mac)
+2. **Type**: "AI Project Controller"
+3. **Select** the command you want from the dropdown
+
+**❌ Don't try to use this in Copilot Chat** - the extension commands only work through the Command Palette!
+
+**✅ Use the Command Palette** - that's where VS Code extensions are accessed.
+
+The extension will show a welcome message on first use to guide you.
+
+## VS Code Extension
+
+The AI Project Controller VS Code extension provides seamless integration with your development workflow, offering intuitive UI and real-time progress tracking.
+
+### Installation
+
+1. Download the `.vsix` file from releases
+2. In VS Code: `Extensions → Install from VSIX...`
+3. Or: `code --install-extension ai-project-controller-0.1.0.vsix`
+
+### Commands
+
+| Command | Description | Keybinding |
+|---------|-------------|------------|
+| `AI Project Controller: Quick Start (Auto-Setup)` | Start project with auto-generated name and default preset | |
+| `AI Project Controller: Start New Project (Interactive)` | Interactive project start (file or preset selection) | |
+| `AI Project Controller: Initialize New Project` | Initialize new project structure | |
+| `AI Project Controller: Run Test Suite` | Execute tests on completed project | |
+| `AI Project Controller: Show Project Status` | Display current project status | |
+| `AI Project Controller: Show Live Dashboard` | Open rich monitoring dashboard | |
+
+### Configuration
+
+Configure extension behavior in VS Code settings:
+
+```json
+{
+  "aiProjectController.defaultPreset": "web-app",
+  "aiProjectController.rememberChoice": true,
+  "aiProjectController.autoGenerateName": true
+}
+```
+
+### Features
+
+- **🎯 Smart Defaults**: Remembers your last choices and preferences
+- **📊 Real-Time Progress**: Live progress tracking with phase/task updates
+- **🔔 Confidence Messages**: Professional notifications for important moments
+- **📁 File Picker**: Easy selection of YAML project plans
+- **🎨 Preset Gallery**: Visual selection of project templates
+- **🔄 Auto-Retry**: Intelligent failure recovery with user feedback
+
+### Usage Examples
+
+#### Quick Start (Zero Configuration)
+1. Open any folder in VS Code
+2. `Ctrl+Shift+P` → "AI Project Controller: Quick Start"
+3. Project starts immediately with smart defaults
+
+#### Interactive Start
+1. `Ctrl+Shift+P` → "AI Project Controller: Start"
+2. Choose: "Use Existing Plan" or "Use Preset"
+3. Follow guided prompts
+
+#### Monitoring Progress
+- View real-time updates in output channel
+- Status bar shows current operation
+- Progress notifications for long-running tasks
+- Automatic reassurance messages for extended operations
+
 ## Project Management
 
 ### Creating Projects
 
-#### Using the Interactive Wizard
+#### Using Presets (Recommended)
+
+The AI Project Controller includes several ready-to-use presets for common project types:
 
 ```bash
-python -m cli.main init-project --name "Todo App" --description "A task management application"
+# List available presets
+python -m cli.main list-presets
+
+# Start project with preset
+python -m cli.main start --preset web-app --project-name "my-app"
 ```
 
-This creates a basic project plan with default phases and tasks.
+**Available Presets:**
 
-#### Using Templates
+| Preset | Description | Use Case |
+|--------|-------------|----------|
+| `web-app` | Complete web application with React/Next.js/Vue.js | Full-stack web development |
+| `api` | REST API with Express/FastAPI/Django | Backend API services |
+| `test-only` | Comprehensive testing suite | Testing existing applications |
+| `regression` | Regression testing on existing projects | Quality assurance |
+| `simple-test` | Basic test execution | Quick validation |
 
-```bash
-python -m cli.main init-project --template todo-app --name "My Todo App"
-```
+#### Using VS Code Extension
 
-Available templates:
-- `todo-app`: Basic todo application with Next.js
-- `web-app`: Generic web application structure
-- `api-service`: REST API service template
+1. **Quick Start**: Automatic project creation with workspace name
+2. **Interactive Start**: Choose between file-based plans or presets
+3. **Visual Preset Selection**: Browse presets with descriptions and icons
 
 #### Manual Project Creation
 
@@ -474,6 +591,40 @@ Clean text format suitable for documentation:
 
 ## CLI Commands Reference
 
+### Global Options
+
+All commands support these global options:
+
+```bash
+python -m cli.main [OPTIONS] COMMAND [ARGS]...
+
+Global Options:
+  -v, --verbose         Enable verbose logging
+  -q, --quiet           Minimal output
+  --log-file TEXT       Log to file
+  -w, --workspace TEXT  Workspace directory (default: current directory)
+  --json                Output in JSON format (for status, validate, test-only commands)
+  --version             Show the version and exit
+  --help                Show this message and exit
+```
+
+### list-presets
+
+List all available project presets.
+
+```bash
+python -m cli.main list-presets [OPTIONS]
+```
+
+**Examples:**
+```bash
+# List all presets
+python -m cli.main list-presets
+
+# JSON output
+python -m cli.main list-presets --json
+```
+
 ### init-project
 
 Initialize a new project plan.
@@ -484,7 +635,7 @@ python -m cli.main init-project [OPTIONS]
 Options:
   --name TEXT           Project name
   --description TEXT    Project description
-  --template TEXT       Template to use (todo-app, web-app, api-service)
+  --template TEXT       Template to use (deprecated - use presets instead)
   --output TEXT         Output file path
   --interactive         Interactive mode
   --help                Show help
@@ -495,28 +646,45 @@ Options:
 # Basic project creation
 python -m cli.main init-project --name "My App" --description "Web application"
 
-# Using template
-python -m cli.main init-project --template todo-app --name "Todo App"
-
 # Interactive mode
 python -m cli.main init-project --interactive
 ```
 
 ### start
 
-Start project execution.
+Start project execution with presets or custom plans.
 
 ```bash
 python -m cli.main start [OPTIONS]
 
 Options:
   -p, --plan TEXT       Path to project plan YAML file
-  --state TEXT          State directory path
-  --dev                 Development mode (simulation)
-  --no-dev              Skip development server
-  --verbose, -v         Verbose output
-  --quiet, -q           Minimal output
+  --preset TEXT         Use a built-in preset (web-app, api, test-only, regression)
+  --project-name TEXT   Project name (required when using --preset)
+  --description TEXT    Project description
+  --port TEXT           Port for dev server (default: 3000)
+  --state TEXT          State directory path (default: .project-state)
+  --watch, -w           Watch mode - monitor progress
+  --async-mode          Run in background (async)
+  --no-demo             Run in real mode (disable demo simulation)
+  --events              Stream JSON events to stdout
   --help                Show help
+```
+
+**Examples:**
+```bash
+# Start with preset
+python -m cli.main start --preset web-app --project-name "my-app"
+
+# Start with custom plan
+python -m cli.main start --plan plans/my-project.yaml
+
+# Start with custom options
+python -m cli.main start --preset api --project-name "my-api" --port 8000
+
+# Watch mode with events
+python -m cli.main start --preset web-app --project-name "my-app" --watch --events
+```
 ```
 
 **Examples:**

@@ -38,18 +38,20 @@ class StandaloneTestAgent:
     comprehensive reporting capabilities.
     """
 
-    def __init__(self, config: Optional[Dict[str, Any]] = None, log_level: str = "INFO"):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, log_level: str = "INFO", event_logger=None, project_id: Optional[str] = None):
         """
         Initialize the standalone test agent.
 
         Args:
             config: Custom configuration dictionary
             log_level: Logging level (DEBUG, INFO, WARNING, ERROR)
+            event_logger: Optional event logger for emitting JSON events
+            project_id: Optional project ID for event correlation
         """
         self.config = config or get_playwright_config()
         
         self.logger = self._setup_logging(log_level)
-        self.runner = TestRunner(self.config)
+        self.runner = TestRunner(self.config, event_logger=event_logger, project_id=project_id)
         self.report_generator = ReportGenerator()
 
     def _setup_logging(self, log_level: str) -> logging.Logger:
@@ -166,7 +168,10 @@ class StandaloneTestAgent:
                 test_definitions = self._load_test_definitions(str(test_file))
                 all_test_definitions.extend(test_definitions)
             except Exception as e:
-                self.logger.warning(f"Failed to load test file {test_file}: {e}")
+                try:
+                    self.logger.warning(f"Failed to load test file {test_file}: {e}")
+                except UnicodeEncodeError:
+                    self.logger.warning(f"Failed to load test file {str(test_file).encode('ascii', 'ignore').decode('ascii')}: {str(e).encode('ascii', 'ignore').decode('ascii')}")
 
         if not all_test_definitions:
             raise ValueError(f"No valid test definitions found in project: {project_path}")
@@ -350,11 +355,17 @@ class StandaloneTestAgent:
 
         # Generate report using ReportGenerator
         test_run_id = f"run-{int(datetime.now().timestamp())}"
+        
+        # Count scenarios across all test results
+        all_scenarios = []
+        for result in results:
+            all_scenarios.extend(result.scenarios)
+        
         summary = TestSummary(
-            total_tests=len(results),
-            passed=sum(1 for r in results if r.status == TestStatus.PASSED),
-            failed=sum(1 for r in results if r.status == TestStatus.FAILED),
-            skipped=sum(1 for r in results if r.status == TestStatus.SKIPPED),
+            total_tests=len(all_scenarios),
+            passed=sum(1 for s in all_scenarios if s.status == TestStatus.PASSED),
+            failed=sum(1 for s in all_scenarios if s.status == TestStatus.FAILED),
+            skipped=sum(1 for s in all_scenarios if s.status == TestStatus.SKIPPED),
             duration=sum(r.duration for r in results)
         )
 

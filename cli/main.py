@@ -27,15 +27,26 @@ colorama_init(autoreset=True)
 @click.option('--verbose', '-v', is_flag=True, help='Enable verbose logging')
 @click.option('--quiet', '-q', is_flag=True, help='Minimal output')
 @click.option('--log-file', help='Log to file')
+@click.option('--workspace', '-w', default='.', help='Workspace directory (default: current directory)')
+@click.option('--json', is_flag=True, help='Output in JSON format (for status, validate, test-only commands)')
 @click.version_option(version='1.0.0')
 @click.pass_context
-def cli(ctx, verbose, quiet, log_file):
+def cli(ctx, verbose, quiet, log_file, workspace, json):
     """
     AI Project Controller CLI
 
     Orchestrate AI agent project execution with comprehensive monitoring
     and testing capabilities.
     """
+    # Validate workspace
+    workspace_path = Path(workspace).resolve()
+    if not workspace_path.exists():
+        click.echo(f"Error: Workspace directory '{workspace}' does not exist", err=True)
+        sys.exit(1)
+    if not workspace_path.is_dir():
+        click.echo(f"Error: Workspace path '{workspace}' is not a directory", err=True)
+        sys.exit(1)
+    
     # Setup logging
     log_level = 'DEBUG' if verbose else 'WARNING' if quiet else 'INFO'
     setup_logging(log_level, log_file)
@@ -44,7 +55,9 @@ def cli(ctx, verbose, quiet, log_file):
     ctx.ensure_object(dict)
     ctx.obj['verbose'] = verbose
     ctx.obj['quiet'] = quiet
+    ctx.obj['workspace'] = workspace_path
     ctx.obj['logger'] = get_logger('cli')
+    ctx.obj['json'] = json
 
 
 # Register commands

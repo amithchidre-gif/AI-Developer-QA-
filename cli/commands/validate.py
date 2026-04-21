@@ -13,10 +13,8 @@ from ..utils import (
 @click.command()
 @click.argument('plan', required=True)
 @click.option('--strict', is_flag=True, help='Strict validation - fail on warnings')
-@click.option('--json', 'json_output', is_flag=True, help='Output in JSON format')
 @click.pass_context
-@handle_cli_error
-def validate(ctx, plan, strict, json_output):
+def validate(ctx, plan, strict):
     """
     Validate project plan.
 
@@ -24,6 +22,11 @@ def validate(ctx, plan, strict, json_output):
     """
     logger = ctx.obj['logger']
     quiet = ctx.obj['quiet']
+    workspace = ctx.obj['workspace']
+    json_output = ctx.obj['json']
+
+    # Resolve plan path relative to workspace
+    plan = str(workspace / plan)
 
     # Validate file exists
     if not validate_plan_file(plan):
@@ -35,7 +38,21 @@ def validate(ctx, plan, strict, json_output):
     try:
         # Load and validate plan
         from controller.schema import ProjectPlan
-        project_plan = ProjectPlan.from_yaml(plan)
+        from pydantic import ValidationError
+        
+        try:
+            project_plan = ProjectPlan.from_yaml(plan)
+        except ValidationError as ve:
+            if json_output:
+                import json
+                errors = []
+                for error in ve.errors():
+                    loc = '.'.join(str(x) for x in error['loc'] if x != '__root__')
+                    errors.append(f"{loc}: {error['msg']}")
+                click.echo(json.dumps({"valid": False, "errors": errors}, indent=2))
+                return 1
+            else:
+                raise
 
         # Basic validation
         errors = []

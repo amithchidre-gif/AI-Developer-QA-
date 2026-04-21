@@ -23,6 +23,10 @@ def resume(ctx, state):
     """
     logger = ctx.obj['logger']
     quiet = ctx.obj['quiet']
+    workspace = ctx.obj['workspace']
+
+    # Resolve state path relative to workspace
+    state = str(workspace / state)
 
     # Validate state path
     if not validate_state_path(state):

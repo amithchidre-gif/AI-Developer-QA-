@@ -1,74 +1,119 @@
 {
   "name": "ai-project-controller",
   "displayName": "AI Project Controller",
-  "description": "VS Code extension for AI Project Controller - manage and orchestrate AI projects with ease",
-  "version": "0.0.1",
+  "description": "AI-powered project orchestration and testing with intelligent presets and real-time monitoring",
+  "version": "0.1.0",
+  "publisher": "ai-project-controller",
   "engines": {
-    "vscode": "^1.74.0"
+    "vscode": "^1.85.0"
   },
   "categories": [
     "Other"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ai-project-controller/ai-project-controller"
+  },
+  "homepage": "https://github.com/ai-project-controller/ai-project-controller#readme",
   "activationEvents": [
-    "onCommand:ai-project-controller.createProject",
-    "onCommand:ai-project-controller.runProject",
-    "onCommand:ai-project-controller.quickStart",
-    "onCommand:ai-project-controller.testProject",
-    "onCommand:ai-project-controller.viewDashboard",
-    "onCommand:ai-project-controller.showStatus"
+    "*",
+    "workspaceContains:pyproject.toml",
+    "workspaceContains:requirements.txt",
+    "onCommand:aiProjectController.initProject",
+    "onCommand:aiProjectController.start",
+    "onCommand:aiProjectController.runProject",
+    "onCommand:aiProjectController.quickStart",
+    "onCommand:aiProjectController.runTests",
+    "onCommand:aiProjectController.dashboard",
+    "onCommand:aiProjectController.status",
+    "onCommand:aiProjectController.showOutput",
+    "onCommand:aiProjectController.startProject",
+    "onCommand:aiProjectController.testProject"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "ai-project-controller.createProject",
-        "title": "AI Project Controller: Create New Project"
+        "command": "aiProjectController.initProject",
+        "title": "AI Project Controller: Initialize New Project"
       },
       {
-        "command": "ai-project-controller.runProject",
+        "command": "aiProjectController.start",
+        "title": "AI Project Controller: Start Project"
+      },
+      {
+        "command": "aiProjectController.runProject",
         "title": "AI Project Controller: Run Project"
       },
       {
-        "command": "ai-project-controller.quickStart",
+        "command": "aiProjectController.quickStart",
         "title": "AI Project Controller: Quick Start"
       },
       {
-        "command": "ai-project-controller.testProject",
+        "command": "aiProjectController.runTests",
+        "title": "AI Project Controller: Run Tests"
+      },
+      {
+        "command": "aiProjectController.dashboard",
+        "title": "AI Project Controller: Show Live Dashboard"
+      },
+      {
+        "command": "aiProjectController.status",
+        "title": "AI Project Controller: Show Project Status"
+      },
+      {
+        "command": "aiProjectController.showOutput",
+        "title": "AI Project Controller: Show Output Panel"
+      },
+      {
+        "command": "aiProjectController.startProject",
+        "title": "AI Project Controller: Start Project"
+      },
+      {
+        "command": "aiProjectController.testProject",
         "title": "AI Project Controller: Test Project"
-      },
-      {
-        "command": "ai-project-controller.viewDashboard",
-        "title": "AI Project Controller: View Dashboard"
-      },
-      {
-        "command": "ai-project-controller.showStatus",
-        "title": "AI Project Controller: Show Status"
       }
     ],
     "menus": {
       "commandPalette": [
         {
-          "command": "ai-project-controller.createProject",
+          "command": "aiProjectController.initProject",
           "when": "workspaceFolderCount != 0"
         },
         {
-          "command": "ai-project-controller.runProject",
+          "command": "aiProjectController.start",
           "when": "workspaceFolderCount != 0"
         },
         {
-          "command": "ai-project-controller.quickStart",
+          "command": "aiProjectController.runProject",
           "when": "workspaceFolderCount != 0"
         },
         {
-          "command": "ai-project-controller.testProject",
+          "command": "aiProjectController.quickStart",
           "when": "workspaceFolderCount != 0"
         },
         {
-          "command": "ai-project-controller.viewDashboard",
+          "command": "aiProjectController.runTests",
           "when": "workspaceFolderCount != 0"
         },
         {
-          "command": "ai-project-controller.showStatus",
+          "command": "aiProjectController.dashboard",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "aiProjectController.status",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "aiProjectController.showOutput",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "aiProjectController.startProject",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "aiProjectController.testProject",
           "when": "workspaceFolderCount != 0"
         }
       ]
@@ -89,12 +134,13 @@
         "aiProjectController.defaultPreset": {
           "type": "string",
           "default": "web-app",
-          "enum": ["web-app", "api", "test-only", "regression"],
+          "enum": ["web-app", "api", "test-only", "regression", "simple-test"],
           "enumDescriptions": [
-            "Web application with React/Next.js/Vue.js",
-            "REST API with authentication and database",
+            "Complete web application with React/Next.js/Vue.js",
+            "REST API with Express/FastAPI/Django",
             "Comprehensive testing suite",
-            "Full regression test suite"
+            "Full regression test suite",
+            "Basic test execution"
           ],
           "description": "Default preset to use when no history is available"
         },
@@ -107,9 +153,9 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "echo 'Skipping prepublish'",
+    "compile": "node_modules/.bin/tsc -p ./",
+    "watch": "node_modules/.bin/tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src --ext ts",
     "test": "node ./out/test/runTest.js"
